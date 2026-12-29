@@ -102,7 +102,7 @@ $DB->delete_records('user_preferences', ['userid' => 0]);
 $DB->delete_records('badge');
 $before = counts();
 
-$chunks = backup(300000);
+$chunks = backup(70000);
 check('backup made several chunks (' . count($chunks) . ')', count($chunks) > 1);
 
 // Damage the data.
@@ -130,7 +130,7 @@ check('new records can be added', $id > 0);
 
 // The same round trip with a tar archive.
 set_config('labmarker', 'tar', 'local_devassist');
-$tar = backup(300000, 'tar.gz');
+$tar = backup(70000, 'tar.gz');
 set_config('labmarker', 'changed', 'local_devassist');
 restore($tar);
 check('tar.gz round trip', $DB->get_field('config_plugins', 'value', ['plugin' => 'local_devassist', 'name' => 'labmarker']) === 'tar');
