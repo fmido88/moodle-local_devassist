@@ -95,6 +95,14 @@ function restore(array $files): void {
     }
 }
 
+// Leftovers of an earlier run would get in the way of this one.
+foreach (['lab_extra', 'lab_extra_del'] as $name) {
+    if ($DB->get_manager()->table_exists($name)) {
+        $DB->get_manager()->drop_table(new xmldb_table($name));
+    }
+}
+$DB->delete_records_select('user_preferences', $DB->sql_like('name', ':name'), ['name' => 'lab%']);
+
 // Data to find again.
 set_config('labmarker', 'before', 'local_devassist');
 $category = \core_course_category::create(['name' => 'Lab category', 'description' => "Text with 'quotes', عربى and\nnew lines"]);
