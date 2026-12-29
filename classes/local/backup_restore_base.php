@@ -128,7 +128,7 @@ abstract class backup_restore_base {
      * @param  string $path
      * @return string
      */
-    protected static function fix_directory_separator($path) {
+    public static function fix_directory_separator($path) {
         return str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $path);
     }
 
@@ -140,7 +140,7 @@ abstract class backup_restore_base {
         // The backup process took sometime.
         core_php_time_limit::raise();
         // Not necessary.
-        raise_memory_limit(MEMORY_HUGE);
+        raise_memory_limit(MEMORY_UNLIMITED);
     }
 
     /**

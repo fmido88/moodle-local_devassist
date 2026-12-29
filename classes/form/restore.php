@@ -45,27 +45,7 @@ class restore extends \moodleform {
             $mform->addElement('text', 'number', get_string('numberofchunks', 'local_devassist'));
             $mform->setDefault('number', 1);
             $mform->addRule('number', null, 'required');
-        } else {
-            $mform->addElement('hidden', 'number', $number);
-        }
-        $mform->setType('number', PARAM_INT);
 
-        for ($i = 0; $i < $number; $i++) {
-            $elementname = 'zipfile' . $i;
-
-            $serial = '_' . str_pad($i, 4, '0', STR_PAD_LEFT);
-            $mform->addElement(
-                'filepicker',
-                $elementname,
-                get_string('uploadzipfile', 'local_devassist', $serial),
-                null,
-                ['accepted_types' => '.zip', 'maxbytes' => 0]
-            );
-            $mform->addHelpButton($elementname, 'uploadzipfile', 'local_devassist');
-            $mform->addRule($elementname, null, 'required', null, 'client');
-        }
-
-        if ($number) {
             $options = restore_base::get_options();
             $mform->addElement('select', 'type', get_string('restore_type', 'local_devassist'), $options);
             $mform->addHelpButton('type', 'restore_type', 'local_devassist');
@@ -93,12 +73,37 @@ class restore extends \moodleform {
                 get_string('restore_files_help', 'local_devassist')
             );
             $mform->hideIf('restore_files', 'type', 'neq', 'files');
+        } else {
+            $mform->addElement('hidden', 'number', $number);
+            $mform->addElement('hidden', 'type');
+            $mform->settype('type', PARAM_ALPHAEXT);
+        }
 
+        $mform->setType('number', PARAM_INT);
+
+        for ($i = 0; $i < $number; $i++) {
+            $elementname = 'zipfile' . $i;
+
+            $serial = '_' . str_pad($i, 4, '0', STR_PAD_LEFT);
+
+            $mform->addElement(
+                'filepicker',
+                $elementname,
+                get_string('uploadzipfile', 'local_devassist', $serial),
+                null,
+                ['accepted_types' => '.zip', 'maxbytes' => 0]
+            );
+            $mform->addHelpButton($elementname, 'uploadzipfile', 'local_devassist');
+            $mform->addRule($elementname, null, 'required', null, 'client');
+        }
+
+        if ($number) {
             $mform->addElement('hidden', 'uploaded');
             $mform->setConstant('uploaded', true);
         } else {
             $mform->addElement('hidden', 'uploaded', false);
         }
+
         $mform->setType('uploaded', PARAM_BOOL);
 
         backup::add_maintenance_note($mform);

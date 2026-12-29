@@ -48,10 +48,6 @@ if ($data = $form->get_data()) {
 
     $result = core\task\manager::queue_adhoc_task($task);
 
-    echo '<pre>';
-    var_dump($result);
-    echo '</pre>';
-    die;
     $msg = get_string('restcoursesqueued', 'local_devassist');
     redirect($url, $msg);
 }

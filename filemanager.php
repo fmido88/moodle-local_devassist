@@ -12,45 +12,37 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * TODO describe file filemanager
+ * File manager page wrapper that embeds the tiny file manager.
  *
  * @package    local_devassist
- * @copyright  2025 Mohammad Farouk <phun.for.physics@gmail.com>
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require('../../config.php');
+require_once('../../config.php');
+require_once(__DIR__ . '/locallib.php');
+require_once(__DIR__ . '/configslib.php');
 
 require_admin();
+local_devassist\common::check_developer_tools_enabled();
 
-$url = new moodle_url('/local/devassist/filemanager.php', []);
+$url = new moodle_url('/local/devassist/filemanager.php');
 $PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());
+$PAGE->set_pagelayout('admin');
+$title = get_string('filemanager', 'local_devassist');
+$PAGE->set_heading($title);
+$PAGE->set_title($title);
 
-$baseroot = $CFG->dirroot;
-do {
-    $baseroot = dirname($baseroot);
-} while ($baseroot !== dirname($baseroot));
+$iframeurl = new moodle_url('/local/devassist/filemanager/iframe.php');
 
-if (!isset($_GET['p'])) {
-    $path = substr($CFG->dirroot, strlen($baseroot));
-    $path = str_replace(DIRECTORY_SEPARATOR, '/', $path);
-    $url->param('p', $path);
-    redirect($url);
-}
-
-$homeurl = (new moodle_url('/'))->out();
-define('FM_EMBED', true);
-define('FM_SELF_URL', $url->out(false));
-define('FM_ROOT_URL', $homeurl);
-define('FM_SHOW_HIDDEN', true);
-define('FM_ROOT_PATH', $baseroot);
-define('FM_SESSION_ID', session_name() . '_fm');
-
-require __DIR__ . '/filemanager/tinyfilemanager.php';
-
-echo '<hr>';
-echo '<a href="' . $homeurl .'" class="btn btn-secondary">' . format_string($SITE->fullname) . '</a>';
+echo $OUTPUT->header();
+echo $OUTPUT->heading($title);
+echo html_writer::tag('div', html_writer::tag('iframe', '', [
+    'src' => $iframeurl->out(false),
+    'style' => 'width:100%; min-height: 80vh; border:1px solid #ccc;',
+    'sandbox' => 'allow-scripts allow-same-origin allow-forms',
+    'title' => get_string('filemanager', 'local_devassist'),
+]));
+echo $OUTPUT->footer();

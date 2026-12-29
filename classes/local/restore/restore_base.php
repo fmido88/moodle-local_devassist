@@ -53,6 +53,11 @@ abstract class restore_base extends backup_restore_base {
      * @return void
      */
     public function process() {
+        global $CFG, $OUTPUT, $PAGE;
+        require_once($CFG->libdir.'/adminlib.php');
+
+        admin_externalpage_setup('adhoctasks');
+        echo $OUTPUT->header();
         $this->init();
 
         try {
@@ -110,30 +115,24 @@ abstract class restore_base extends backup_restore_base {
         $fs      = get_file_storage();
         $context = \context_user::instance($USER->id);
 
-        $chunkcontents = [];
-        while (($content = $this->get_file_content($i)) !== null) {
-            $chunkcontents[] = $content;
-            $draftid = @$submitteddata->{"zipfile$i"};
-            if ($draftid) {
-                $fs->delete_area_files($context->id, 'user', 'draft', $draftid);
-            }
-            $i++;
-        }
-
         $tempdir = static::get_temp_dir(true);
         $thingname = $this->get_supdir_name();
         $fullzipfilename = $tempdir . DIRECTORY_SEPARATOR . $thingname . '_full_restored.zip';
         $fullzipfilename = self::fix_directory_separator($fullzipfilename);
 
-        if (count($chunkcontents) === 1) {
-            // Single file
-            file_put_contents($fullzipfilename, $chunkcontents[0]);
-        } else {
-            // Multiple chunks: merge
-            $this->trace('Merging ' . count($chunkcontents) . ' chunks into full archive...');
-            $fullcontent = implode('', $chunkcontents);
-            file_put_contents($fullzipfilename, $fullcontent);
+        $zfile = fopen($fullzipfilename, 'w');
+        $tobecleaned = [];
+
+        while (($content = $this->get_file_content($i)) !== null) {
+            fwrite($zfile, $content);
+            $this->trace("Merging zipfile $i chunk into full archive...");
+            $draftid = @$submitteddata->{"zipfile$i"};
+            if ($draftid) {
+                $tobecleaned[] = $draftid;
+            }
+            $i++;
         }
+        fclose($zfile);
 
         $zip = new zip_packer();
         $progress = $this->printprogress ? new zip_progress(-1, $this->trace, 'extract') : null;
@@ -150,12 +149,14 @@ abstract class restore_base extends backup_restore_base {
         $path = static::get_unzip_location();
         $dir = dir($path);
         while (false !== ($entry = $dir->read())) {
-            if (in_array($entry, ['.', '..'], true)) {
+            if (\in_array($entry, ['.', '..'], true)) {
                 continue;
             }
-            if ('zip' !== pathinfo($entry)['extension']) {
+
+            if ('zip' !== (pathinfo($entry)['extension'] ?? '')) {
                 continue;
             }
+
             $filename = self::fix_directory_separator("$path/$entry");
             $zip      = new zip_packer();
             $progress = null;
@@ -166,6 +167,10 @@ abstract class restore_base extends backup_restore_base {
 
             $zip->extract_to_pathname($filename, static::get_unzip_location(), null, $progress);
             @unlink($filename);
+        }
+
+        foreach ($tobecleaned as $draftid) {
+            $fs->delete_area_files($context->id, 'user', 'draft', $draftid);
         }
     }
 
@@ -218,7 +223,7 @@ abstract class restore_base extends backup_restore_base {
                 return new restore_plugins(true, true);
 
             case 'files':
-                return new restore_files(true, true);
+                return new restore_files(false, true);
 
             case 'database_tables':
                 return new restore_database_tables(true, true);

@@ -66,6 +66,14 @@ if ($hassiteconfig) {
         );
         $ADMIN->add('local_devassist_pages', $filemanager);
 
+        // Multi-site config manager.
+        $multisite = new admin_externalpage(
+            'local_devassist_multisite',
+            get_string('multisite_manager', 'local_devassist'),
+            new moodle_url('/local/devassist/multisite.php')
+        );
+        $ADMIN->add('local_devassist_pages', $multisite);
+
         // Lang string sorter.
         $langsorter = new admin_externalpage(
             'local_devassest_lang_sorter',

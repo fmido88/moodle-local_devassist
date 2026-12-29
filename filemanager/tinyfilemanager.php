@@ -21,55 +21,74 @@ define('APP_TITLE', 'Tiny File Manager');
 // Auth with login/password
 // set true/false to enable/disable it
 // Is independent from IP white- and blacklisting
-$use_auth = true;
+if (!isset($use_auth)) {
+    $use_auth = false;
+}
 
 // Login user name and password
 // Users: array('Username' => 'Password', 'Username2' => 'Password2', ...)
 // Generate secure password hash - https://tinyfilemanager.github.io/docs/pwd.html
-$auth_users = array(
-    'admin' => '$2y$10$/K.hjNr84lLNDt8fTXjoI.DBp6PpeyoJ.mGwrrLuCZfAwfSAGqhOW', //admin@123
-    'user' => '$2y$10$Fg6Dz8oH9fPoZ2jJan5tZuv6Z4Kp7avtQ9bDfrdRntXtPeiMAZyGO' //12345
-);
+if (!isset($auth_users)) {
+    $auth_users = [];
+}
 
 // Readonly users
 // e.g. array('users', 'guest', ...)
-$readonly_users = array(
-    'user'
-);
+if (!isset($readonly_users)) {
+    $readonly_users = array();
+}
 
 // Global readonly, including when auth is not being used
-$global_readonly = false;
+if (!isset($global_readonly)) {
+    $global_readonly = false;
+}
 
 // user specific directories
 // array('Username' => 'Directory path', 'Username2' => 'Directory path', ...)
-$directories_users = array();
+if (!isset($directories_users)) {
+    $directories_users = array();
+}
 
 // Enable highlight.js (https://highlightjs.org/) on view's page
-$use_highlightjs = true;
+if (!isset($use_highlightjs)) {
+    $use_highlightjs = true;
+}
 
 // highlight.js style
 // for dark theme use 'ir-black'
-$highlightjs_style = 'vs';
+if (!isset($highlightjs_style)) {
+    $highlightjs_style = 'vs';
+}
 
 // Enable ace.js (https://ace.c9.io/) on view's page
-$edit_files = true;
+if (!isset($edit_files)) {
+    $edit_files = true;
+}
 
 // Default timezone for date() and time()
 // Doc - http://php.net/manual/en/timezones.php
-$default_timezone = 'Etc/UTC'; // UTC
+if (!isset($default_timezone)) {
+    $default_timezone = 'Etc/UTC'; // UTC
+}
 
 // Root path for file manager
 // use absolute path of directory i.e: '/var/www/folder' or $_SERVER['DOCUMENT_ROOT'].'/folder'
 //make sure update $root_url in next section
-$root_path = $_SERVER['DOCUMENT_ROOT'];
+if (!isset($root_path)) {
+    $root_path = $_SERVER['DOCUMENT_ROOT'];
+}
 
 // Root url for links in file manager.Relative to $http_host. Variants: '', 'path/to/subfolder'
 // Will not working if $root_path will be outside of server document root
-$root_url = '';
+if (!isset($root_url)) {
+    $root_url = '';
+}
 
 // Server hostname. Can set manually if wrong
 // $_SERVER['HTTP_HOST'].'/folder'
-$http_host = $_SERVER['HTTP_HOST'];
+if (!isset($http_host)) {
+    $http_host = $_SERVER['HTTP_HOST'];
+}
 
 // input encoding for iconv
 $iconv_input_encoding = 'UTF-8';

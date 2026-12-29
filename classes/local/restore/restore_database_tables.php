@@ -16,9 +16,9 @@
 
 namespace local_devassist\local\restore;
 
-use csv_import_reader;
+use core\output\html_writer;
 use local_devassist\local\backup\backup_database_tables;
-use ReflectionMethod;
+use local_devassist\task\restore_db;
 use xmldb_table;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,13 +31,14 @@ require_once($CFG->libdir . '/csvlib.class.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_database_tables extends restore_base {
+    public const FORMAT = 'json';
     #[\Override]
     public static function get_unzip_location(): string {
         return backup_database_tables::get_temp_dir();
     }
     #[\Override]
     protected function restore() {
-        global $DB;
+        global $DB, $OUTPUT;
         $path = self::get_unzip_location();
         $this->trace("restore from $path");
         $tr = $DB->start_delegated_transaction();
@@ -47,10 +48,29 @@ class restore_database_tables extends restore_base {
             // moodle or its component existed, if there is a difference the upgrade process
             // will run after restore process and these table will be installed again.
             $this->delete_new_tables();
-            $this->restore_from_path($path);
+            $task = new restore_db();
+            $task->set_custom_data(['path' => $path, 'deleteoriginal' => $this->deleteoriginal]);
+            $task->set_component('local_devassist');
+
+            $existed = \core\task\manager::get_queued_adhoc_task_record($task);
+            $taskid = $existed ? $existed->id : \core\task\manager::queue_adhoc_task($task, true);
+
+            \core\session\manager::write_close();
+            echo $OUTPUT->footer();
+            echo $OUTPUT->select_element_for_append();
+
+            echo html_writer::start_tag('pre', ['class' => 'task-output']);
+            if (\core\task\manager::is_runnable()) {
+                \core\task\manager::run_adhoc_from_cli($taskid);
+            } else {
+                $task->execute();
+            }
+            echo html_writer::end_tag('pre');
+
         } catch (\Throwable $e) {
             $tr->rollback($e);
         }
+
         $tr->allow_commit();
         $this->trace("Completed.");
         $this->trace->finished();
@@ -126,151 +146,6 @@ class restore_database_tables extends restore_base {
         }
         $dir->close();
         return null;
-    }
-
-    /**
-     * Restore tables by specifying the path of the csv files
-     * or the directory contains it, this method recursively restore
-     * all files in the directory.
-     * @param mixed $path
-     */
-    protected function restore_from_path($path) {
-        if (is_file($path)) {
-            return $this->restore_single_table($path);
-        }
-
-        $dir = dir($path);
-        while (false !== ($entry = $dir->read())) {
-            if ($entry == '.' || $entry == '..') {
-                continue;
-            }
-            $newpath = self::fix_directory_separator("$path/$entry");
-            $this->restore_from_path($newpath);
-        }
-        $dir->close();
-    }
-
-    /**
-     * Restore single table records by passing the path of
-     * the csv file.
-     *
-     * @param string $filename
-     * @return void
-     */
-    protected function restore_single_table($filename) {
-        global $DB;
-        $filename = self::fix_directory_separator($filename);
-        $content = @file_get_contents($filename);
-
-        $tablename = pathinfo($filename, PATHINFO_FILENAME);
-
-        $dbman = $DB->get_manager();
-        if (!$dbman->table_exists($tablename)) {
-            $this->trace("The table $tablename not exist on this installation...");
-            return;
-        }
-
-        if ($tablename == 'sessions') {
-            $this->trace("Skipping the sessions table...");
-            return;
-        }
-
-        $this->trace("Restoring table $tablename ...");
-        // Process the CSV file.
-        $importid = csv_import_reader::get_new_iid('devassist');
-        $cir = new csv_import_reader($importid, 'devassist');
-
-        $readcount = $cir->load_csv_content($content, 'utf-8', 'comma');
-        $this->trace("Found $readcount records in $filename", 1);
-        $cir->init();
-        $columns = $cir->get_columns();
-
-        $tablecolumns = $DB->get_columns($tablename);
-
-        $inserted = 0;
-        // Dropping the table records.
-        $deleted = $DB->count_records($tablename);
-        $DB->delete_records($tablename);
-        $errors = [];
-        while ($row = $cir->next()) {
-            $this->parse_records($row, $columns, $tablecolumns);
-
-            try {
-                $DB->insert_record_raw($tablename, (object)$row, false, true, true);
-                $inserted++;
-            } catch (\dml_write_exception $e) {
-                $errors[] = $e->getMessage() . '  ' . ob_get_clean();
-            }
-        }
-
-        $msg = '';
-        if (!empty($errors)) {
-            $msg .= implode('<br>', $errors) . '<br>';
-            die;
-        }
-        $msg .= "The table $tablename has been restored, ";
-        $msg .= "The already existed records $deleted record has been deleted and $inserted records restored.";
-        $this->trace($msg, 2);
-
-        $cir->close();
-        $cir->cleanup();
-        if ($this->deleteoriginal) {
-            @unlink($filename);
-        }
-    }
-
-
-    /**
-     * Parse a record for the form of associative array and fix
-     * some values.
-     * @param array $row the record as a line from the csv file.
-     * @param array $columns the columns (first line in the csv file)
-     * @param \database_column_info[] $tablecolumns The columns info
-     * @return void
-     */
-    protected function parse_records(&$row, $columns, $tablecolumns) {
-        global $DB;
-        $newrow = [];
-
-        foreach ($row as $k => $v) {
-            if (!isset($columns[$k])) {
-                $this->trace("The data with order {$k} not have corresponding column in csv file.");
-                continue;
-            }
-
-            $columnname = $columns[$k];
-            // Skip unknown table columns.
-            if (!isset($tablecolumns[$columnname])) {
-                $this->trace("The table columns not contain the column $columnname");
-                continue;
-            }
-
-            $columninfo = $tablecolumns[$columnname];
-
-
-            // Convert empty strings to null if column is not text-based.
-            if ($v === '') {
-                if (in_array($columninfo->meta_type, ['I', 'R', 'N', 'L'])) {
-                    $v = $columninfo->not_null ? 0 : null;
-                } else if (!$columninfo->not_null && $columninfo->type !== 'longtext') {
-                    // Excluding longtext fields is because some text fields like
-                    // course summary and category description and causing errors
-                    // when these records get retrieve these fields only from
-                    // core_renderer or course_list_element.
-                    $v = null;
-                }
-            } else if ($v !== null && \in_array($columninfo->meta_type, ['I', 'N'])) {
-                $v = trim($v, " \n\r\t\v\x00'");
-                $v = (int)$v;
-            }
-
-            $normalise = new ReflectionMethod($DB, 'normalise_value');
-            $normalise->setAccessible(true);
-            $v = $normalise->invoke($DB, $columninfo, $v);
-            $newrow[$columnname] = $v;
-        }
-
-        $row = $newrow;
     }
 
     /**

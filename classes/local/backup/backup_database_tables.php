@@ -31,6 +31,7 @@ require_once("{$CFG->libdir}/csvlib.class.php");
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_database_tables extends backup_base {
+    protected const FORMAT = 'json';
     /**
      * Array of skipped tables mainly logs and sessions.
      * @var array
@@ -152,6 +153,13 @@ class backup_database_tables extends backup_base {
     protected function save_temp_table($tablename, $records) {
         global $DB;
 
+        if (self::FORMAT === 'json') {
+            $headers = array_keys((array)reset($records));
+            $records = array_values($records);
+            $records = array_map(fn($a) => array_values((array)$a), $records);
+            array_unshift($records, $headers);
+            return $this->save_temp_file($tablename . '.json', json_encode($records));
+        }
         // Add header row.
         $header = array_keys($DB->get_columns($tablename, false));
 
