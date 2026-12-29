@@ -40,6 +40,7 @@ if ($form->is_cancelled()) {
 } else if (($data = $form->get_data()) && $data->uploaded) {
     $restorer = restore_base::get_instance($data->type);
     $restorer->set_upload_form($form);
+    echo $OUTPUT->header();
     $restorer->process();
     exit;
 }

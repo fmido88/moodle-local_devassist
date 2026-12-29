@@ -58,14 +58,6 @@ if ($hassiteconfig) {
     $ADMIN->add('local_devassist_pages', $restore);
 
     if (local_devassist\common::check_developer_tools_enabled(false)) {
-        // File manager.
-        $filemanager = new admin_externalpage(
-            'local_devassist_filemanager',
-            get_string('filemanager', 'local_devassist'),
-            new moodle_url('/local/devassist/filemanager.php')
-        );
-        $ADMIN->add('local_devassist_pages', $filemanager);
-
         // Multi-site config manager.
         $multisite = new admin_externalpage(
             'local_devassist_multisite',

@@ -42,6 +42,8 @@ require_once(__DIR__ . '/../configslib.php');
         'backup'  => false,
         'build'   => false,
         'domain'  => false,
+        'dbname'  => false,
+        'dataroot' => false,
     ],
     [
         'h' => 'help',
@@ -61,7 +63,9 @@ if ($unrecognized) {
 $help = "Usage: php local/devassist/cli/multiconfig.php [options]\n\n"
     . "Available actions:\n"
     . "  --list               List managed site config files and the active configuration mode.\n"
-    . "  --new=<site>         Create a new site-specific config file from the current config.\n"
+    . "  --new=<site>         Create a new site config from the current one. Needs --dbname and --dataroot.\n"
+    . "  --dbname=<name>      Database of the new site, create it yourself.\n"
+    . "  --dataroot=<path>    Data folder of the new site, create it yourself.\n"
     . "  --delete=<site>      Delete a managed site-specific config file.\n"
     . "  --backup             Backup the current config.php to the next config-backupNNN.php.\n"
     . "  --build              Rewrite config.php as the multi-site loader.\n\n"
@@ -70,7 +74,7 @@ $help = "Usage: php local/devassist/cli/multiconfig.php [options]\n\n"
     . "  --help, -h           Show this help message.\n\n"
     . "Examples:\n"
     . "  php local/devassist/cli/multiconfig.php --list\n"
-    . "  php local/devassist/cli/multiconfig.php --new=https://example.local/moodle\n"
+    . "  php local/devassist/cli/multiconfig.php --new=https://example.local/moodle --dbname=moodle_b --dataroot=/var/moodledata_b\n"
     . "  php local/devassist/cli/multiconfig.php --delete=example.local/moodle\n"
     . "  php local/devassist/cli/multiconfig.php --build\n"
     . "  php local/devassist/cli/multiconfig.php --backup\n";
@@ -137,7 +141,7 @@ if ($options['build']) {
 
 if ($options['new']) {
     $site = $options['new'];
-    if (local_devassist_create_site_config($site)) {
+    if (local_devassist_create_site_config($site, (string)$options['dbname'], (string)$options['dataroot'])) {
         if (!local_devassist_is_dynamic_config()) {
             if (!local_devassist_put_dynamic_config()) {
                 cli_error('Failed to convert config.php into the dynamic multi-site loader.');

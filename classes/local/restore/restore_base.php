@@ -53,11 +53,6 @@ abstract class restore_base extends backup_restore_base {
      * @return void
      */
     public function process() {
-        global $CFG, $OUTPUT, $PAGE;
-        require_once($CFG->libdir.'/adminlib.php');
-
-        admin_externalpage_setup('adhoctasks');
-        echo $OUTPUT->header();
         $this->init();
 
         try {
@@ -136,7 +131,9 @@ abstract class restore_base extends backup_restore_base {
 
         $zip = new zip_packer();
         $progress = $this->printprogress ? new zip_progress(-1, $this->trace, 'extract') : null;
-        $zip->extract_to_pathname($fullzipfilename, static::get_unzip_location(), null, $progress);
+        if (!$zip->extract_to_pathname($fullzipfilename, static::get_unzip_location(), null, $progress)) {
+            throw new \moodle_exception('restore_badzip', 'local_devassist');
+        }
 
         $this->zipfiles[] = $fullzipfilename;
 
@@ -146,31 +143,48 @@ abstract class restore_base extends backup_restore_base {
 
         // Check if the extracted zip file contains another zip files.
         // This could happen if the user uploaded the bundle zip.
-        $path = static::get_unzip_location();
-        $dir = dir($path);
-        while (false !== ($entry = $dir->read())) {
-            if (\in_array($entry, ['.', '..'], true)) {
-                continue;
-            }
-
-            if ('zip' !== (pathinfo($entry)['extension'] ?? '')) {
-                continue;
-            }
-
-            $filename = self::fix_directory_separator("$path/$entry");
-            $zip      = new zip_packer();
-            $progress = null;
-
-            if ($this->printprogress) {
-                $progress = new zip_progress(-1, $this->trace, 'extract');
-            }
-
-            $zip->extract_to_pathname($filename, static::get_unzip_location(), null, $progress);
-            @unlink($filename);
-        }
+        $this->extract_bundle(static::get_unzip_location());
 
         foreach ($tobecleaned as $draftid) {
             $fs->delete_area_files($context->id, 'user', 'draft', $draftid);
+        }
+    }
+
+    /**
+     * Extract the archives inside a bundle zip. Chunks are pieces of one archive,
+     * so they are joined again before extracting.
+     *
+     * @param string $path the directory the bundle was extracted to.
+     * @return void
+     */
+    protected function extract_bundle(string $path) {
+        $archives = [];
+        foreach (glob($path . DIRECTORY_SEPARATOR . '*.zip') as $filename) {
+            $name = preg_replace('/_chunk_\d+\.zip$/', '', $filename);
+            $archives[$name][] = $filename;
+        }
+
+        foreach ($archives as $name => $chunks) {
+            sort($chunks);
+            $archive = $chunks[0];
+            if (\count($chunks) > 1) {
+                $archive = $name . '_joined.zip';
+                $joined = fopen($archive, 'w');
+                foreach ($chunks as $chunk) {
+                    $handle = fopen($chunk, 'r');
+                    stream_copy_to_stream($handle, $joined);
+                    fclose($handle);
+                    unlink($chunk);
+                }
+                fclose($joined);
+            }
+
+            $progress = $this->printprogress ? new zip_progress(-1, $this->trace, 'extract') : null;
+            $zip = new zip_packer();
+            if (!$zip->extract_to_pathname($archive, $path, null, $progress)) {
+                throw new \moodle_exception('restore_badzip', 'local_devassist');
+            }
+            @unlink($archive);
         }
     }
 

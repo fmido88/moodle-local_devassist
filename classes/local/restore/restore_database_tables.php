@@ -16,9 +16,10 @@
 
 namespace local_devassist\local\restore;
 
-use core\output\html_writer;
+use csv_import_reader;
 use local_devassist\local\backup\backup_database_tables;
-use local_devassist\task\restore_db;
+use moodle_exception;
+use ReflectionMethod;
 use xmldb_table;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,49 +32,187 @@ require_once($CFG->libdir . '/csvlib.class.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_database_tables extends restore_base {
-    public const FORMAT = 'json';
     #[\Override]
     public static function get_unzip_location(): string {
         return backup_database_tables::get_temp_dir();
     }
     #[\Override]
+    protected function extract() {
+        // Files left from an earlier backup or restore must not be restored.
+        remove_dir(static::get_unzip_location(), true);
+        parent::extract();
+    }
+
+    #[\Override]
     protected function restore() {
-        global $DB, $OUTPUT;
+        global $DB;
         $path = self::get_unzip_location();
         $this->trace("restore from $path");
-        $tr = $DB->start_delegated_transaction();
-        try {
-            // Delete newly installed tables that wasn't existed in the old
-            // installation, this should not show any effect if the same version of
-            // moodle or its component existed, if there is a difference the upgrade process
-            // will run after restore process and these table will be installed again.
-            $this->delete_new_tables();
-            $task = new restore_db();
-            $task->set_custom_data(['path' => $path, 'deleteoriginal' => $this->deleteoriginal]);
-            $task->set_component('local_devassist');
 
-            $existed = \core\task\manager::get_queued_adhoc_task_record($task);
-            $taskid = $existed ? $existed->id : \core\task\manager::queue_adhoc_task($task, true);
-
-            \core\session\manager::write_close();
-            echo $OUTPUT->footer();
-            echo $OUTPUT->select_element_for_append();
-
-            echo html_writer::start_tag('pre', ['class' => 'task-output']);
-            if (\core\task\manager::is_runnable()) {
-                \core\task\manager::run_adhoc_from_cli($taskid);
-            } else {
-                $task->execute();
-            }
-            echo html_writer::end_tag('pre');
-
-        } catch (\Throwable $e) {
-            $tr->rollback($e);
+        // Reading the list removes tables.json, so only table files are left.
+        $oldtables = $this->get_the_old_tables_list();
+        $files = $this->get_table_files($path);
+        if (!$files) {
+            throw new moodle_exception('restore_notables', 'local_devassist');
         }
 
-        $tr->allow_commit();
-        $this->trace("Completed.");
-        $this->trace->finished();
+        // All or nothing: any failed record leaves the database as it was.
+        $restored = [];
+        $transaction = $DB->start_delegated_transaction();
+        try {
+            foreach ($files as $tablename => $filename) {
+                if ($this->restore_single_table($tablename, $filename)) {
+                    $restored[] = $tablename;
+                }
+            }
+            $transaction->allow_commit();
+        } catch (\Throwable $e) {
+            $transaction->rollback($e);
+        }
+
+        // Table structure changes commit by themselves, so they run after the data is in.
+        $dbman = $DB->get_manager();
+        foreach ($restored as $tablename) {
+            $dbman->reset_sequence($tablename);
+        }
+        $this->delete_new_tables($oldtables);
+
+        if ($this->deleteoriginal) {
+            foreach ($files as $filename) {
+                @unlink($filename);
+            }
+        }
+
+        // Cached configuration and records belong to the replaced data.
+        purge_all_caches();
+        $this->trace('Restored ' . \count($restored) . ' tables.');
+    }
+
+    /**
+     * Get the backup files of the tables in a directory and its sub directories.
+     *
+     * @param string $path
+     * @return array<string, string> file path keyed by table name.
+     */
+    protected function get_table_files(string $path): array {
+        $files = [];
+        foreach (scandir($path) as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $newpath = self::fix_directory_separator("$path/$entry");
+            if (is_dir($newpath)) {
+                $files += $this->get_table_files($newpath);
+                continue;
+            }
+            $info = pathinfo($newpath);
+            if (\in_array($info['extension'] ?? '', ['json', 'csv'], true) && $info['basename'] !== 'tables.json') {
+                $files[$info['filename']] = $newpath;
+            }
+        }
+        return $files;
+    }
+
+    /**
+     * Replace the records of one table with the records in its backup file.
+     *
+     * @param string $tablename
+     * @param string $filename
+     * @return bool false if the table is skipped.
+     */
+    protected function restore_single_table(string $tablename, string $filename): bool {
+        global $DB;
+
+        if (!$DB->get_manager()->table_exists($tablename)) {
+            $this->trace("The table $tablename not exist on this installation...");
+            return false;
+        }
+
+        if ($tablename === 'sessions') {
+            $this->trace('Skipping the sessions table...');
+            return false;
+        }
+
+        $content = file_get_contents($filename);
+        if ($content === false) {
+            throw new moodle_exception('restore_badfile', 'local_devassist', '', $tablename);
+        }
+
+        $json = pathinfo($filename, PATHINFO_EXTENSION) === 'json';
+        if ($json) {
+            $records = json_decode($content);
+            if (!\is_array($records) || !$records) {
+                throw new moodle_exception('restore_badfile', 'local_devassist', '', $tablename);
+            }
+            $columns = array_values((array)array_shift($records));
+        } else {
+            $importid = csv_import_reader::get_new_iid('devassist');
+            $cir = new csv_import_reader($importid, 'devassist');
+            $cir->load_csv_content($content, 'utf-8', 'comma');
+            $cir->init();
+            $columns = $cir->get_columns();
+            $records = [];
+            while ($row = $cir->next()) {
+                $records[] = $row;
+            }
+            $cir->close();
+            $cir->cleanup();
+        }
+        unset($content);
+
+        $tablecolumns = $DB->get_columns($tablename);
+        foreach (array_diff($columns, array_keys($tablecolumns)) as $missing) {
+            $this->trace("The table $tablename has no column $missing, its values are skipped.", 1);
+        }
+
+        $normalise = new ReflectionMethod($DB, 'normalise_value');
+        $normalise->setAccessible(true);
+
+        $DB->delete_records($tablename);
+        foreach ($records as $row) {
+            $record = $this->parse_record((array)$row, $columns, $tablecolumns, $normalise, $json);
+            $DB->insert_record_raw($tablename, $record, false, true, true);
+        }
+
+        $this->trace("Restored table $tablename: " . \count($records) . ' records.', 1);
+        return true;
+    }
+
+    /**
+     * Build a record from a line of a backup file.
+     *
+     * @param array $row the values of the record.
+     * @param array $columns the column names, the first line of the file.
+     * @param \database_column_info[] $tablecolumns the columns of the table.
+     * @param ReflectionMethod $normalise the value normaliser of the database driver.
+     * @param bool $json false for csv files, which cannot tell null from an empty string.
+     * @return array
+     */
+    protected function parse_record(array $row, array $columns, array $tablecolumns,
+            ReflectionMethod $normalise, bool $json): array {
+        global $DB;
+        $record = [];
+
+        foreach ($row as $k => $v) {
+            if (!isset($columns[$k]) || !isset($tablecolumns[$columns[$k]])) {
+                continue;
+            }
+
+            $columninfo = $tablecolumns[$columns[$k]];
+
+            if (!$json && $v === '') {
+                if (\in_array($columninfo->meta_type, ['I', 'R', 'N', 'L'])) {
+                    $v = $columninfo->not_null ? 0 : null;
+                } else if (!$columninfo->not_null && $columninfo->type !== 'longtext') {
+                    // Long text fields like course summary cause errors when retrieved as null.
+                    $v = null;
+                }
+            }
+
+            $record[$columns[$k]] = $normalise->invoke($DB, $columninfo, $v);
+        }
+
+        return $record;
     }
 
     /**
@@ -83,26 +222,26 @@ class restore_database_tables extends restore_base {
      * conditionally added.
      *
      * These tables will be renamed as {$tablename}_del to be deleted or restored later.
+     * @param array|null $oldtables the tables which existed when the backup was made.
      * @return void
      */
-    protected function delete_new_tables() {
+    protected function delete_new_tables(?array $oldtables) {
         global $DB;
-        $oldtables = $this->get_the_old_tables_list();
         if (!$oldtables) {
-            debugging("The file tables.json was not provided in the tables list...", DEBUG_DEVELOPER);
+            $this->trace('The tables list was not provided, no table is renamed.');
             return;
         }
-        $oldtables = array_values((array)$oldtables);
-        $newtables = $DB->get_tables(false);
-        foreach ($newtables as $table) {
-            if (!in_array($table, $oldtables)) {
-                $this->trace("The table $table should be deleted as it should be installed again in upgrade process...", 1);
-                $this->trace("The table $table will be renamed to {$table}_del and you should delete it manually later...", 1);
-                if (!isset($dbman)) {
-                    $dbman = $DB->get_manager();
-                }
-                $xmldbtable = new xmldb_table($table);
-                $dbman->rename_table($xmldbtable, $table . '_del');
+        $oldtables = array_values($oldtables);
+        $dbman = $DB->get_manager();
+        foreach ($DB->get_tables(false) as $table) {
+            if (\in_array($table, $oldtables) || str_ends_with($table, '_del')) {
+                continue;
+            }
+            try {
+                $dbman->rename_table(new xmldb_table($table), $table . '_del');
+                $this->trace("The table $table was renamed to {$table}_del, delete it manually later...", 1);
+            } catch (\moodle_exception $e) {
+                $this->trace("The table $table is not in the backup and could not be renamed: " . $e->getMessage(), 1);
             }
         }
     }
@@ -146,62 +285,5 @@ class restore_database_tables extends restore_base {
         }
         $dir->close();
         return null;
-    }
-
-    /**
-     * Check if a record already existed with the same unique values.
-     * @param string[][] $uniquecolumns The columns with unique keys or indices.
-     * @param array $row the new record data.
-     * @param string $tablename the table name.
-     */
-    protected function check_for_existed_record($uniquecolumns, $row, $tablename) {
-        global $DB;
-        // Try match by unique indexes first.
-        $existingrecord = null;
-        foreach ($uniquecolumns as $indexcols) {
-            $conditions = [];
-            $cancheck = true;
-            foreach ($indexcols as $col) {
-                if (!isset($row[$col])) {
-                    $cancheck = false;
-                    break;
-                }
-                $conditions[$col] = $row[$col];
-            }
-
-            if ($cancheck) {
-                $existingrecord = $DB->get_record($tablename, $conditions, 'id');
-                if ($existingrecord) {
-                    break;
-                }
-            }
-        }
-        return $existingrecord;
-    }
-
-    /**
-     * Get the unique columns for a table.
-     * @param string $tablename
-     * @param \database_column_info[] $columns
-     * @return array
-     */
-    protected function get_unique_columns($tablename, $columns) {
-        global $DB;
-        $indexes = $DB->get_indexes($tablename);
-        $uniques = [];
-
-        foreach ($columns as $info) {
-            if ($info->primary_key || $info->unique) {
-                $uniques[] = [$info->name];
-            }
-        }
-
-        foreach ($indexes as $index) {
-            if (!empty($index['unique'])) {
-                $uniques[] = $index['columns'];
-            }
-        }
-
-        return $uniques;
     }
 }

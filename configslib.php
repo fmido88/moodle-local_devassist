@@ -214,32 +214,50 @@ function local_devassist_get_current_config_file_path(): ?string {
 }
 
 /**
- * Copy a site-specific config file from a source file.
- * @param string $site
- * @param string|null $sourcefile
- * @return bool
+ * Create a site config file from the current config, with its own address, database and data folder.
+ * The database and the data folder are not created here.
+ *
+ * @param string $site domain or wwwroot of the new site.
+ * @param string $dbname database name of the new site.
+ * @param string $dataroot data folder of the new site.
+ * @param string|null $sourcefile config file to copy, the current one by default.
+ * @return bool false if the site exists, a value is shared with the current site,
+ *              or the source file does not set all three values.
  */
-function local_devassist_create_site_config(string $site, ?string $sourcefile = null): bool {
-    $cfgdir = local_devassist_get_config_dirroot();
-    $site = local_devassist_normalize_site_name($site);
-    if ($site === '') {
+function local_devassist_create_site_config(string $site, string $dbname, string $dataroot, ?string $sourcefile = null): bool {
+    global $CFG;
+    $destination = local_devassist_get_site_config_path($site);
+    $dbname = trim($dbname);
+    $dataroot = rtrim(trim($dataroot), '/\\');
+    if ($destination === '' || file_exists($destination)) {
+        return false;
+    }
+    if (!preg_match('/^[A-Za-z0-9_\-]+$/', $dbname) || strcasecmp($dbname, $CFG->dbname) === 0) {
+        return false;
+    }
+    $samepath = fn($path) => strtolower(rtrim(str_replace('\\', '/', $path), '/'));
+    if ($dataroot === '' || $samepath($dataroot) === $samepath($CFG->dataroot)) {
         return false;
     }
 
-    $destination = $cfgdir . DIRECTORY_SEPARATOR . 'config.' . $site . '.php';
-    if (file_exists($destination)) {
+    $sourcefile ??= local_devassist_get_current_config_file_path();
+    if (!$sourcefile || !is_readable($sourcefile)) {
         return false;
     }
 
-    if ($sourcefile === null) {
-        $sourcefile = local_devassist_get_current_config_file_path();
+    $wwwroot = preg_match('#^https?://#i', trim($site)) ? trim($site) : 'https://' . trim($site);
+    $values = ['wwwroot' => rtrim($wwwroot, '/'), 'dbname' => $dbname, 'dataroot' => $dataroot];
+    $content = file_get_contents($sourcefile);
+    foreach ($values as $name => $value) {
+        // Only assignments at the start of a line, indented ones are conditional overrides.
+        $line = '$CFG->' . $name . ' = ' . var_export($value, true) . ';';
+        $content = preg_replace_callback('/^\$CFG->' . $name . '\s*=[^;]*;/m', fn() => $line, $content, -1, $count);
+        if (!$count) {
+            return false;
+        }
     }
 
-    if (!$sourcefile || !is_file($sourcefile) || !is_readable($sourcefile)) {
-        return false;
-    }
-
-    return copy($sourcefile, $destination);
+    return file_put_contents($destination, $content) !== false;
 }
 
 /**

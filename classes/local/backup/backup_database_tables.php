@@ -106,24 +106,19 @@ class backup_database_tables extends backup_base {
 
                     if (!empty($array[1])) {
                         $params["fa{$i}"] = $array[1];
-                        $sel              = "({$sel} AND filearea != :fa{$i})";
+                        $sel              = "({$sel} OR filearea != :fa{$i})";
                     }
                     $selects[] = $sel;
                     $i++;
                 }
-                $select = implode(' OR ', $selects);
+                $select = implode(' AND ', $selects);
 
                 $records = $DB->get_records_select('files', $select, $params);
             } else {
                 $records = $DB->get_records($table);
             }
 
-            if (empty($records)) {
-                $this->trace("The table $table is empty of records and will not be backed up...", 1);
-                // No need to backup empty table.
-                continue;
-            }
-
+            // Empty tables are saved too, so restoring empties them.
             $bytes = $this->save_temp_table($table, $records);
             if ($bytes === false) {
                 throw new moodle_exception("Cannot save the table $table in the temp directory.");
@@ -154,11 +149,12 @@ class backup_database_tables extends backup_base {
         global $DB;
 
         if (self::FORMAT === 'json') {
-            $headers = array_keys((array)reset($records));
+            $headers = $records ? array_keys((array)reset($records)) : array_keys($DB->get_columns($tablename, false));
             $records = array_values($records);
             $records = array_map(fn($a) => array_values((array)$a), $records);
             array_unshift($records, $headers);
-            return $this->save_temp_file($tablename . '.json', json_encode($records));
+            // Fail loudly: a value that cannot be encoded would otherwise save an empty file.
+            return $this->save_temp_file($tablename . '.json', json_encode($records, JSON_THROW_ON_ERROR));
         }
         // Add header row.
         $header = array_keys($DB->get_columns($tablename, false));

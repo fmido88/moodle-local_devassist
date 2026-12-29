@@ -38,6 +38,8 @@ $PAGE->set_title($title);
 $action = optional_param('action', '', PARAM_ALPHA);
 $site = optional_param('site', '', PARAM_TEXT);
 $domain = optional_param('domain', '', PARAM_TEXT);
+$dbname = optional_param('dbname', '', PARAM_TEXT);
+$dataroot = optional_param('dataroot', '', PARAM_RAW_TRIMMED);
 $content = optional_param('content', '', PARAM_RAW_TRIMMED);
 $confirm = optional_param('confirm', false, PARAM_BOOL);
 $message = '';
@@ -49,7 +51,7 @@ if ($action === 'create' && confirm_sesskey()) {
         $message = get_string('multisite_missing_domain', 'local_devassist');
         $messageType = 'error';
     } else {
-        if (local_devassist_create_site_config($domain)) {
+        if (local_devassist_create_site_config($domain, $dbname, $dataroot)) {
             if (!local_devassist_is_dynamic_config()) {
                 if (!local_devassist_put_dynamic_config()) {
                     $message = get_string('multisite_build_dynamic_error', 'local_devassist');
@@ -139,6 +141,12 @@ $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey
 $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'create']);
 $form .= html_writer::tag('label', get_string('multisite_domain', 'local_devassist') . ':' , ['for' => 'domain']);
 $form .= html_writer::empty_tag('input', ['type' => 'text', 'name' => 'domain', 'id' => 'domain', 'class' => 'form-control mx-2', 'style' => 'width:100%; max-width:420px;', 'placeholder' => 'https://example.local/moodle']);
+foreach (['dbname', 'dataroot'] as $field) {
+    $form .= html_writer::tag('label', get_string('multisite_' . $field, 'local_devassist') . ':', ['for' => $field]);
+    $form .= html_writer::empty_tag('input', [
+        'type' => 'text', 'name' => $field, 'id' => $field, 'class' => 'form-control mx-2', 'required' => 'required',
+    ]);
+}
 $form .= html_writer::empty_tag('input', ['type' => 'submit', 'value' => get_string('multisite_create', 'local_devassist'), 'class' => 'btn btn-primary']);
 $form .= html_writer::end_tag('form');
 echo $form;
