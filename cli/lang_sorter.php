@@ -98,42 +98,14 @@ foreach ($languages as $lang) {
     if (!is_file($filepath)) {
         continue;
     }
-    $content = file_get_contents($filepath);
-    if ($content === false) {
-        cli_error('Failed to read file: ' . $filepath);
+    try {
+        $langfile = new local_devassist\local\lang_file(file_get_contents($filepath));
+    } catch (\UnexpectedValueException | \ParseError $e) {
+        cli_writeln('Skipped, it cannot be sorted safely: ' . $filepath . ' (' . $e->getMessage() . ')');
+        continue;
     }
-
-    $position = strpos($content, '$string');
-    if ($position === false) {
-        cli_error('No $string array found in: ' . $filepath);
-    }
-
-    $header = substr($content, 0, $position);
-    $header = str_replace(["\r\n", "\r"], "\n", $header);
-    $string = [];
-    include($filepath);
-
-    if (!is_array($string)) {
-        cli_error('Invalid language file content: ' . $filepath);
-    }
-
-    ksort($string, SORT_STRING);
-    $result = '';
-    $previous = '';
-    foreach ($string as $key => $value) {
-        if ($spaces) {
-            $first = strtolower($key[0] ?? '');
-            if ($previous !== '' && $first !== $previous) {
-                $result .= "\n";
-            }
-            $previous = $first;
-        }
-        $escaped = str_replace("'", "\\'", $value);
-        $result .= "\$string['{$key}'] = '{$escaped}';\n";
-    }
-
-    $result = $header . "\n" . $result;
-    if (file_put_contents($filepath, $result) === false) {
+    $langfile->sort();
+    if (!$langfile->save($filepath, $spaces)) {
         cli_error('Failed to write sorted language file: ' . $filepath);
     }
     $sorted[] = $filepath;

@@ -56,23 +56,7 @@ class backup_files extends backup_base {
     #[\Override]
     public function backup() {
         global $DB;
-        $selects = [];
-        $params  = [];
-
-        $i = 0;
-
-        foreach ($this->excludedfileareas as $array) {
-            $params["comp{$i}"] = $array[0];
-            $sel                = "component != :comp{$i}";
-
-            if (!empty($array[1])) {
-                $params["fa{$i}"] = $array[1];
-                $sel              = "({$sel} AND filearea != :fa{$i})";
-            }
-            $selects[] = $sel;
-            $i++;
-        }
-        $select = implode(' OR ', $selects);
+        [$select, $params] = $this->get_files_where();
         $files  = $DB->get_records_select_menu('files', $select, $params, '', 'id, contenthash');
 
         $files = array_values(array_filter(array_map(function ($hash) {

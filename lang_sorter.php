@@ -59,32 +59,14 @@ if ($data = $mform->get_data()) {
             continue;
         }
 
-        $string = [];
-        include($filepath);
-        $content = file_get_contents($filepath);
-
-        $position = strpos($content, '$string');
-        $heading = trim(substr($content, 0, $position));
-
-        $heading = str_replace(PHP_EOL, "\n", $heading);
-        unset($content);
-
-        ksort($string, SORT_STRING);
-
-        $file = '';
-        $firstletter = 0;
-        foreach ($string as $key => $value) {
-            if ($spaces && stripos($key, $firstletter) !== 0) {
-                $file .= "\n";
-                $firstletter = $key[0];
-            }
-            $value = str_replace('\'', '\\\'', $value);
-            $file .= "\$string['{$key}'] = '{$value}';\n";
+        try {
+            $langfile = new local_devassist\local\lang_file(file_get_contents($filepath));
+        } catch (\UnexpectedValueException | \ParseError $e) {
+            \core\notification::warning(get_string('lang_file_skipped', 'local_devassist', $filepath));
+            continue;
         }
-
-        $file = str_replace(["\n ", " \n", " ". PHP_EOL, PHP_EOL . " ", PHP_EOL], "\n", $file);
-        $file = $heading . "\n" . $file;
-        if (file_put_contents($filepath, $file)) {
+        $langfile->sort();
+        if ($langfile->save($filepath, $spaces)) {
             $files[] = $filepath;
         }
     }

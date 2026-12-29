@@ -1,5 +1,5 @@
 <?php
-// This file is part of Moodle - http://moodle.org/
+// This file is part of Moodle - https://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,207 +12,261 @@
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 namespace local_devassist;
 
+use local_devassist\local\php_writer;
+
 /**
- * Class capabilities_edit
+ * Reads, checks and rewrites the capabilities of a plugin.
  *
  * @package    local_devassist
  * @copyright  2024 Mohammad Farouk <phun.for.physics@gmail.com>
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class capabilities_edit {
-    /**
-     * Array of risks to be replaced
-     * @var array
-     */
-    protected $riskreplace = [
-        RISK_CONFIG      => 'RISK_CONFIG',
-        RISK_PERSONAL    => 'RISK_PERSONAL',
-        RISK_SPAM        => 'RISK_SPAM',
-        RISK_XSS         => 'RISK_XSS',
-        RISK_DATALOSS    => 'RISK_DATALOSS',
-        RISK_MANAGETRUST => 'RISK_MANAGETRUST',
-    ];
-    /**
-     * Array of capabilities to be replaced
-     * @var array
-     */
-    protected $capreplace = [
-        CAP_ALLOW    => 'CAP_ALLOW',
-        CAP_INHERIT  => 'CAP_INHERIT',
-        CAP_PROHIBIT => 'CAP_PROHIBIT',
-        CAP_PREVENT  => 'CAP_PREVENT',
-    ];
-    /**
-     * Array of context levels to be replaced.
-     * @var array
-     */
-    protected $contextreplacment = [
-        CONTEXT_SYSTEM    => 'CONTEXT_SYSTEM',
-        CONTEXT_COURSECAT => 'CONTEXT_COURSECAT',
-        CONTEXT_COURSE    => 'CONTEXT_COURSE',
-        CONTEXT_MODULE    => 'CONTEXT_MODULE',
-        CONTEXT_BLOCK     => 'CONTEXT_BLOCK',
-        CONTEXT_USER      => 'CONTEXT_USER',
-    ];
-    /**
-     * New capabilities after parsing it to strings
-     * @var array
-     */
-    protected $capabilities;
-    /**
-     * The component
-     * @var string
-     */
-    protected $component;
-    /**
-     * access.php file path
-     * @var string
-     */
-    protected $filepath;
-    /**
-     * Ready the data to be writing in access.php file
-     * @param \stdClass $data the data submitted from the form.
-     */
-    public function __construct($data) {
-        $this->component = $data->type . '_' . $data->{$data->type};
-        $pman = \core_plugin_manager::instance();
-        $info = $pman->get_plugin_info($this->component);
+    /** @var string[] names of the risk constants. */
+    protected const RISKS = ['RISK_MANAGETRUST', 'RISK_CONFIG', 'RISK_XSS', 'RISK_PERSONAL', 'RISK_SPAM', 'RISK_DATALOSS'];
 
-        check_dir_exists($info->rootdir . '/db');
-        $this->filepath = $info->rootdir . '/db/access.php';
+    /** @var string[] names of the context constants. */
+    protected const CONTEXTS = [
+        'CONTEXT_SYSTEM', 'CONTEXT_USER', 'CONTEXT_COURSECAT', 'CONTEXT_COURSE', 'CONTEXT_MODULE', 'CONTEXT_BLOCK',
+    ];
 
-        $this->parse_data($data);
+    /** @var string[] names of the permission constants. */
+    protected const PERMISSIONS = ['CAP_ALLOW', 'CAP_PREVENT', 'CAP_PROHIBIT', 'CAP_INHERIT'];
+
+    /**
+     * Construct.
+     *
+     * @param string $type plugin type.
+     * @param string $plugin plugin name.
+     * @param string $path path of db/access.php.
+     */
+    public function __construct(
+        /** @var string plugin type */
+        protected string $type,
+        /** @var string plugin name */
+        protected string $plugin,
+        /** @var string path of db/access.php */
+        protected string $path,
+    ) {
     }
 
     /**
-     * Analyze the data submitter from the form
-     * and parse the capabilities array as a strings to get it ready
-     * to be written in the new file.
-     * @param \stdClass $data
+     * Get an editor for an installed plugin.
+     *
+     * @param string $component
+     * @return self
+     * @throws \moodle_exception if the plugin does not exist.
      */
-    protected function parse_data($data) {
-        $number = $data->i;
-        $capabilities = [];
-        $roles = get_all_roles();
-        for ($i = 1; $i <= $number; $i++) {
-            if (empty($data->{'capname' . $i})) {
-                continue;
-            }
-            $capname = $data->type . '/' . $data->{$data->type} . ':';
-            $capname .= $data->{'capname' . $i};
-            $capability = [];
-            if (!empty($data->{'riskbitunmask'.$i})) {
-                $capability['riskbitmask'] = $this->mask_risks_as_string($data->{'riskbitunmask'.$i});
-            }
-            $capability['captype'] = $data->{'captype'.$i};
-            $capability['contextlevel'] = $this->contextreplacment[$data->{'contextlevel' . $i}];
-            $capability['archetypes'] = [];
-            foreach ($roles as $role) {
-                $roleelement = 'role'.$i.'_'.$role->shortname;
-                if (!empty($data->{$roleelement}) && $data->{$roleelement} != CAP_INHERIT) {
-                    $capability['archetypes'][$role->shortname] = $this->capreplace[$data->{$roleelement}];
-                }
-            }
-
-            if (!empty($data->{'clonepermissionsfrom' . $i})) {
-                $capability['clonepermissionsfrom'] = $data->{'clonepermissionsfrom' . $i};
-            }
-
-            $capabilities[$capname] = $capability;
+    public static function for_component(string $component): self {
+        $info = \core_plugin_manager::instance()->get_plugin_info($component);
+        if ($info === null) {
+            throw new \moodle_exception('invalidrecord', 'error', '', $component);
         }
-        $this->capabilities = $capabilities;
+        [$type, $plugin] = \core_component::normalize_component($component);
+        return new self($type, $plugin, $info->rootdir . '/db/access.php');
     }
 
     /**
-     * Bit mask the risks again.
-     * @param array $risks
-     * @return string
-     */
-    protected function mask_risks_as_string($risks) {
-        $strings = [];
-        foreach ($risks as $key => $code) {
-            $strings[] = $this->riskreplace[$code];
-        }
-        return implode(' | ', $strings);
-    }
-
-    /**
-     * Get a string (code snippet) of the capabilities array
-     * to be ready to be written in php
+     * The part of a capability name before its own name.
      *
      * @return string
      */
-    public function capabilities_as_string() {
-        $output = '$capabilities = [' . "\n";
-        foreach ($this->capabilities as $name => $capability) {
-            $output .= '    \'' . $name . '\' => [' . "\n";
-            foreach ($capability as $key => $value) {
-                $output .= '        \'' . $key . '\' => ';
-                if (is_array($value)) {
-                    $output .= "[" . "\n";
-                    foreach ($value as $v => $cap) {
-                        $output .= "            '$v' => $cap," . "\n";
-                    }
-                    $output .= "        ]," . "\n";
-                } else if (in_array($key, ['riskbitmask', 'contextlevel'])) {
-                    $output .= $value . "," . "\n";
-                } else {
-                    $output .= '\'' . $value . "'," . "\n";
+    public function prefix(): string {
+        return "{$this->type}/{$this->plugin}:";
+    }
+
+    /**
+     * Get the capabilities of the file as rows of the editor.
+     *
+     * @return array[]
+     * @throws \UnexpectedValueException if the file has a capability of another plugin.
+     */
+    public function rows(): array {
+        $capabilities = [];
+        if (is_file($this->path)) {
+            include($this->path);
+        }
+
+        $rows = [];
+        foreach ($capabilities as $name => $capability) {
+            if (!str_starts_with($name, $this->prefix())) {
+                throw new \UnexpectedValueException("The capability $name does not belong to this plugin.");
+            }
+            $known = array_flip(['riskbitmask', 'captype', 'contextlevel', 'archetypes', 'clonepermissionsfrom']);
+            $rows[] = [
+                'name'         => substr($name, strlen($this->prefix())),
+                'captype'      => $capability['captype'] ?? 'read',
+                'contextlevel' => (int)($capability['contextlevel'] ?? CONTEXT_SYSTEM),
+                'risks'        => (int)($capability['riskbitmask'] ?? 0),
+                'archetypes'   => $capability['archetypes'] ?? [],
+                'clonefrom'    => $capability['clonepermissionsfrom'] ?? '',
+                'extra'        => array_diff_key($capability, $known),
+            ];
+        }
+        return $rows;
+    }
+
+    /**
+     * Turn rows into the capabilities array, checking every value.
+     *
+     * @param array $rows
+     * @return array
+     * @throws \UnexpectedValueException on a wrong value.
+     */
+    public function capabilities(array $rows): array {
+        $capabilities = [];
+        foreach ($rows as $row) {
+            $short = trim((string)($row['name'] ?? ''));
+            if ($short === '') {
+                continue;
+            }
+            if (!preg_match('/^[a-z0-9_]+$/', $short)) {
+                throw new \UnexpectedValueException("Invalid capability name $short");
+            }
+            $name = $this->prefix() . $short;
+            if (isset($capabilities[$name])) {
+                throw new \UnexpectedValueException("The capability $short is there twice.");
+            }
+            if (!in_array($row['captype'] ?? '', ['read', 'write'], true)) {
+                throw new \UnexpectedValueException("Invalid capability type of $short");
+            }
+
+            $capability = [];
+            if (!empty($row['risks'])) {
+                $capability['riskbitmask'] = (int)$row['risks'];
+            }
+            $capability['captype'] = $row['captype'];
+            $capability['contextlevel'] = (int)$row['contextlevel'];
+            $capability['archetypes'] = [];
+            foreach ((array)($row['archetypes'] ?? []) as $archetype => $permission) {
+                if (!preg_match('/^[a-z0-9_]+$/', (string)$archetype) || !is_numeric($permission)) {
+                    throw new \UnexpectedValueException("Invalid permission of $short");
+                }
+                if ((int)$permission !== CAP_INHERIT) {
+                    $capability['archetypes'][$archetype] = (int)$permission;
                 }
             }
-            $output .= '    ],' . "\n";
+            if (!empty($row['clonefrom'])) {
+                if (!preg_match('#^[a-z0-9_]+/[a-z0-9_]+:[a-z0-9_]+$#', $row['clonefrom'])) {
+                    throw new \UnexpectedValueException("Invalid capability to clone for $short");
+                }
+                $capability['clonepermissionsfrom'] = $row['clonefrom'];
+            }
+            $capabilities[$name] = $capability + (array)($row['extra'] ?? []);
         }
-        $output .= '];' . "\n";
-        return $output;
+        return $capabilities;
     }
 
     /**
-     * Get the full content suppose to be written in the new file.
+     * Get the new content of the file, the code around the capabilities array is kept.
+     *
+     * @param array $rows
      * @return string
      */
-    public function get_new_file_content() {
-        $content = $this->get_file_header();
-        $content .= $this->capabilities_as_string();
-        return $content;
+    public function content(array $rows): string {
+        [$header, $footer] = $this->surroundings();
+        return $header . "\n\n" . $this->export($this->capabilities($rows)) . $footer;
     }
+
     /**
-     * Re-write the new access.php file.
-     * @return void
+     * Write the file.
+     *
+     * @param array $rows
+     * @return bool
      */
-    public function rewrite_new_file() {
-        global $PAGE;
-        $content = $this->get_new_file_content();
-        $success = file_put_contents($this->filepath, $content);
-        if ($success) {
-            $msg = get_string('file_edit_success', 'local_devassist');
-            $type = 'success';
-        } else {
-            $msg = get_string('file_edit_error', 'local_devassist');
-            $type = 'error';
+    public function save(array $rows): bool {
+        $expected = $this->capabilities($rows);
+        if (!is_dir(dirname($this->path)) && !mkdir(dirname($this->path), 0777, true)) {
+            return false;
         }
-        redirect($PAGE->url, $msg, null, $type);
+        return php_writer::write($this->path, $this->content($rows), function ($temp) use ($expected) {
+            $capabilities = [];
+            include($temp);
+            return $capabilities == $expected;
+        });
     }
+
     /**
-     * Get the header of the file from the old file or
-     * the defaults if not exists.
+     * Get the code before and after the capabilities array.
+     *
+     * @return string[]
+     */
+    protected function surroundings(): array {
+        if (!is_file($this->path)) {
+            $header = "<?php\n" . common::get_standard_moodle_boilerplate()
+                . common::get_default_file_doc_block("{$this->type}_{$this->plugin}")
+                . common::get_moodle_internal_check();
+            return [rtrim($header), ''];
+        }
+
+        $content = str_replace(["\r\n", "\r"], "\n", file_get_contents($this->path));
+        $header = '';
+        $footer = '';
+        $state = 'before';
+        $depth = 0;
+        foreach (token_get_all($content) as $token) {
+            $text = is_array($token) ? $token[1] : $token;
+            if ($state === 'before' && is_array($token) && $token[0] === T_VARIABLE && $text === '$capabilities') {
+                $state = 'inside';
+            }
+            if ($state === 'before') {
+                $header .= $text;
+            } else if ($state === 'after') {
+                $footer .= $text;
+            } else if ($token === '[' || $token === '(') {
+                $depth++;
+            } else if ($token === ']' || $token === ')') {
+                $depth--;
+            } else if ($token === ';' && $depth === 0) {
+                $state = 'after';
+            }
+        }
+        $footer = trim($footer);
+        return [rtrim($header), $footer === '' ? '' : "\n" . $footer . "\n"];
+    }
+
+    /**
+     * Export the capabilities as php code using the constants of moodle.
+     *
+     * @param array $capabilities
      * @return string
      */
-    protected function get_file_header() {
-        if (file_exists($this->filepath)) {
-            $content = file_get_contents($this->filepath);
+    protected function export(array $capabilities): string {
+        $constant = function (int $value, array $names): string {
+            foreach ($names as $name) {
+                if (defined($name) && constant($name) === $value) {
+                    return $name;
+                }
+            }
+            return (string)$value;
+        };
 
-            $position = strpos($content, '$capabilities');
-            return trim(substr($content, 0, $position)) . "\n" . "\n";
+        $output = '$capabilities = [' . "\n";
+        foreach ($capabilities as $name => $capability) {
+            $output .= "    '$name' => [\n";
+            foreach ($capability as $key => $value) {
+                if ($key === 'riskbitmask') {
+                    $names = array_filter(self::RISKS, fn($risk) => defined($risk) && ($value & constant($risk)));
+                    $code = $names ? implode(' | ', $names) : (string)$value;
+                } else if ($key === 'contextlevel') {
+                    $code = $constant($value, self::CONTEXTS);
+                } else if ($key === 'archetypes') {
+                    $code = "[\n";
+                    foreach ($value as $archetype => $permission) {
+                        $code .= "            '$archetype' => " . $constant($permission, self::PERMISSIONS) . ",\n";
+                    }
+                    $code .= '        ]';
+                } else {
+                    $code = var_export($value, true);
+                }
+                $output .= '        ' . var_export((string)$key, true) . " => $code,\n";
+            }
+            $output .= "    ],\n";
         }
-        $header = "<?php" . "\n";
-        $header .= common::get_standard_moodle_boilerplate();
-        $header .= common::get_default_file_doc_block($this->component);
-        $header .= common::get_moodle_internal_check();
-        return $header;
+        return $output . "];\n";
     }
-
 }

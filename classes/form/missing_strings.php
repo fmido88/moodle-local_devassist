@@ -191,26 +191,21 @@ class missing_strings extends \moodleform {
             $content .= common::get_moodle_internal_check();
         }
 
-        $content = str_replace(PHP_EOL, "\n", $content);
-        $content .= "\n";
-
-        $i = 0;
-        foreach ($data as $key => $value) {
-            if (strpos($key, 'newstring__') !== 0 || empty($value)) {
-                continue;
+        try {
+            $langfile = new \local_devassist\local\lang_file($content);
+            $i = 0;
+            foreach ($data as $key => $value) {
+                if (strpos($key, 'newstring__') !== 0 || $value === '') {
+                    continue;
+                }
+                $i++;
+                $value = str_replace(htmlspecialchars('{a->'), '{a->', $value);
+                $langfile->set(substr($key, strlen('newstring__')), $value);
             }
-            $i++;
-            $identifier = str_replace('newstring__', '', $key);
-            $value = str_replace('\'', '\\\'', $value);
-            $value = str_replace(htmlspecialchars('{a->'), '{a->', $value);
-            $content .= '$string[\''.$identifier.'\'] = \''.$value.'\';' . "\n";
+        } catch (\UnexpectedValueException | \ParseError $e) {
+            return -1;
         }
 
-        $done = @file_put_contents("$info->rootdir/lang/$lang/$fullcomponent.php", $content);
-        if ($done) {
-            return $i;
-        }
-
-        return -1;
+        return $langfile->save($filepath) ? $i : -1;
     }
 }

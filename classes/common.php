@@ -93,7 +93,7 @@ class common {
         if (empty($copyright)) {
             $name = fullname($USER);
             $email = $USER->email;
-            $copywrite = "$name <$email>";
+            $copyright = "$name <$email>";
         }
 
         $year = getdate()['year'];
@@ -104,7 +104,7 @@ class common {
             $license = 'http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later';
         }
 
-        return self::get_file_doc_block($component, $copywrite, $license);
+        return self::get_file_doc_block($component, $copyright, $license);
     }
 
     /**

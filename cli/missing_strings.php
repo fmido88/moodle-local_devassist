@@ -89,8 +89,7 @@ if (file_exists($targetfile)) {
 }
 
 $content = $existing ?: "<?php\n" . "\n" . local_devassist\common::get_standard_moodle_boilerplate() . local_devassist\common::get_default_file_doc_block($component) . local_devassist\common::get_moodle_internal_check();
-$content = str_replace(["\r\n", "\r"], "\n", $content);
-$content = rtrim($content, "\n") . "\n\n";
+$langfile = new local_devassist\local\lang_file($content);
 
 $added = 0;
 foreach ($strings as $string) {
@@ -120,8 +119,7 @@ foreach ($strings as $string) {
         continue;
     }
 
-    $value = str_replace("'", "\\'", $value);
-    $content .= "\$string['{$identifier}'] = '{$value}';\n";
+    $langfile->set($identifier, trim($value));
     $added++;
 }
 
@@ -134,7 +132,7 @@ if (!is_dir(dirname($targetfile)) && !mkdir(dirname($targetfile), 0755, true)) {
     cli_error('Unable to create language directory: ' . dirname($targetfile));
 }
 
-if (file_put_contents($targetfile, $content) === false) {
+if (!$langfile->save($targetfile)) {
     cli_error('Failed to write language file: ' . $targetfile);
 }
 

@@ -53,6 +53,9 @@ abstract class backup_base extends backup_restore_base {
             ['assignfeedback_editpdf', ''], // Large files.
         ];
 
+    /** @var int the smallest size of a chunk. */
+    public const MIN_CHUNK_SIZE = 65536;
+
     /**
      * The max size of files that should be packed in
      * a single zip file.
@@ -148,6 +151,26 @@ abstract class backup_base extends backup_restore_base {
         }, $this->excludedfileareas);
 
         return implode("\n", $output);
+    }
+
+    /**
+     * Get the condition which leaves the excluded file areas out of the files table.
+     *
+     * @return array the sql and its parameters.
+     */
+    protected function get_files_where(): array {
+        $selects = [];
+        $params = [];
+        foreach (array_values($this->excludedfileareas) as $i => $array) {
+            $params["comp{$i}"] = $array[0];
+            $select = "component <> :comp{$i}";
+            if (!empty($array[1])) {
+                $params["fa{$i}"] = $array[1];
+                $select = "({$select} OR filearea <> :fa{$i})";
+            }
+            $selects[] = $select;
+        }
+        return [implode(' AND ', $selects), $params];
     }
 
     /**
@@ -272,7 +295,8 @@ abstract class backup_base extends backup_restore_base {
             $part = fopen($partpath, 'wb');
             
             if (!$part) {
-                continue;
+                fclose($handle);
+                throw new \moodle_exception('file_edit_error', 'local_devassist');
             }
 
             $written = 0;
@@ -520,12 +544,12 @@ abstract class backup_base extends backup_restore_base {
      * @return int
      */
     public function get_chunk_size(): int {
-        if ($this->chunksize >= 0) {
-            return $this->chunksize - 2048;
+        if ($this->chunksize < 0) {
+            $this->chunksize = self::get_max_upload_size();
         }
-        $this->chunksize = self::get_max_upload_size();
 
-        return $this->chunksize - 2048;
+        // Zero or less means a single file. A very small size would make no progress.
+        return $this->chunksize > 0 ? max(self::MIN_CHUNK_SIZE, $this->chunksize - 2048) : 0;
     }
 
     /**

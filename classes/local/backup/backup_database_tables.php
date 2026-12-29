@@ -95,23 +95,7 @@ class backup_database_tables extends backup_base {
             }
 
             if ($table == 'files') {
-                $selects = [];
-                $params  = [];
-
-                $i = 0;
-
-                foreach ($this->excludedfileareas as $array) {
-                    $params["comp{$i}"] = $array[0];
-                    $sel                = "component != :comp{$i}";
-
-                    if (!empty($array[1])) {
-                        $params["fa{$i}"] = $array[1];
-                        $sel              = "({$sel} OR filearea != :fa{$i})";
-                    }
-                    $selects[] = $sel;
-                    $i++;
-                }
-                $select = implode(' AND ', $selects);
+                [$select, $params] = $this->get_files_where();
 
                 $records = $DB->get_records_select('files', $select, $params);
             } else {
