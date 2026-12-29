@@ -219,28 +219,28 @@ function local_devassist_get_current_config_file_path(): ?string {
  * @param string|null $sourcefile
  * @return bool
  */
-// function local_devassist_create_site_config(string $site, ?string $sourcefile = null): bool {
-//     $cfgdir = local_devassist_get_config_dirroot();
-//     $site = local_devassist_normalize_site_name($site);
-//     if ($site === '') {
-//         return false;
-//     }
+function local_devassist_create_site_config(string $site, ?string $sourcefile = null): bool {
+    $cfgdir = local_devassist_get_config_dirroot();
+    $site = local_devassist_normalize_site_name($site);
+    if ($site === '') {
+        return false;
+    }
 
-//     $destination = $cfgdir . DIRECTORY_SEPARATOR . 'config.' . $site . '.php';
-//     if (file_exists($destination)) {
-//         return false;
-//     }
+    $destination = $cfgdir . DIRECTORY_SEPARATOR . 'config.' . $site . '.php';
+    if (file_exists($destination)) {
+        return false;
+    }
 
-//     if ($sourcefile === null) {
-//         $sourcefile = local_devassist_get_current_config_file_path();
-//     }
+    if ($sourcefile === null) {
+        $sourcefile = local_devassist_get_current_config_file_path();
+    }
 
-//     if (!$sourcefile || !is_file($sourcefile) || !is_readable($sourcefile)) {
-//         return false;
-//     }
+    if (!$sourcefile || !is_file($sourcefile) || !is_readable($sourcefile)) {
+        return false;
+    }
 
-//     return copy($sourcefile, $destination);
-// }
+    return copy($sourcefile, $destination);
+}
 
 /**
  * Delete a site-specific config file.
@@ -303,7 +303,7 @@ function local_devassist_backup_current_config(): string|false {
         $backup = $cfgdir . DIRECTORY_SEPARATOR . 'config-backup' . str_pad($i, 3, '0', STR_PAD_LEFT) . '.php';
     }
 
-    return rename($cfgdir . DIRECTORY_SEPARATOR . 'config.php', $backup) ? $backup : false;
+    return copy($cfgdir . DIRECTORY_SEPARATOR . 'config.php', $backup) ? $backup : false;
 }
 
 /**
@@ -350,7 +350,8 @@ function local_devassist_put_dynamic_config(string $defaultsite = ''): bool {
  * @return string
  */
 function local_devassist_get_multidomain_configfile(string $defaultsite = '') {
-    $defaultsite = addslashes(local_devassist_normalize_site_name($defaultsite));
+    // Same form as the keys built by the loader below.
+    $defaultsite = addslashes(local_devassist_denormalize_site_name(local_devassist_normalize_site_name($defaultsite)));
     return <<<PHP
 <?php
 
@@ -375,9 +376,13 @@ if (php_sapi_name() === 'cli') {
     for (\$i = 1; \$i < count(\$argv); \$i++) {
         if (strpos(\$argv[\$i], '--domain=') === 0) {
             \$target = substr(\$argv[\$i], 9);
+            putenv('MOODLE_DOMAIN=' . \$target);
+            unset(\$argv[\$i]);
+            \$_SERVER['argv'] = \$argv = array_values(\$argv);
             break;
         }
     }
+    \$target = trim(preg_replace('#^https?://#i', '', \$target), '/');
 } else {
     if (!empty(\$_SERVER['HTTP_HOST'])) {
         \$hostport = explode(':', \$_SERVER['HTTP_HOST']);
@@ -386,7 +391,8 @@ if (php_sapi_name() === 'cli') {
             \$target .= ':' . \$_SERVER['SERVER_PORT'];
         }
         if (isset(\$_SERVER['SCRIPT_NAME'], \$_SERVER['SCRIPT_FILENAME'])) {
-            \$target .= explode(substr(\$_SERVER['SCRIPT_FILENAME'], strlen(__DIR__)), \$_SERVER['SCRIPT_NAME'])[0];
+            \$webroot = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'public') ? __DIR__ . DIRECTORY_SEPARATOR . 'public' : __DIR__;
+            \$target .= explode(substr(\$_SERVER['SCRIPT_FILENAME'], strlen(\$webroot)), \$_SERVER['SCRIPT_NAME'])[0];
         }
     }
 }

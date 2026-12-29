@@ -51,11 +51,7 @@ if ($action === 'create' && confirm_sesskey()) {
     } else {
         if (local_devassist_create_site_config($domain)) {
             if (!local_devassist_is_dynamic_config()) {
-                $backup = local_devassist_backup_current_config();
-                if ($backup === false) {
-                    $message = get_string('multisite_create_error', 'local_devassist');
-                    $messageType = 'error';
-                } elseif (!local_devassist_put_dynamic_config()) {
+                if (!local_devassist_put_dynamic_config()) {
                     $message = get_string('multisite_build_dynamic_error', 'local_devassist');
                     $messageType = 'error';
                 }
@@ -161,7 +157,7 @@ if ($action === 'edit' && $site) {
         echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'site', 'value' => $site]);
         echo html_writer::tag('label', get_string('multisite_file_contents', 'local_devassist'), ['for' => 'content']);
         echo html_writer::tag('textarea', s($siteContent), ['name' => 'content', 'id' => 'content', 'rows' => 24, 'class' => 'form-control', 'style' => 'font-family: monospace;']);
-        echo html_writer::tag('div', html_writer::empty_tag('input', ['type' => 'submit', 'value' => get_string('savechanges', 'local_devassist'), 'class' => 'btn btn-primary mt-3']), ['class' => 'mt-3']);
+        echo html_writer::tag('div', html_writer::empty_tag('input', ['type' => 'submit', 'value' => get_string('savechanges'), 'class' => 'btn btn-primary mt-3']), ['class' => 'mt-3']);
         echo html_writer::end_tag('form');
         echo html_writer::end_tag('div');
         echo html_writer::end_tag('div');

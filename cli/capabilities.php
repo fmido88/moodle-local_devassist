@@ -210,13 +210,3 @@ if (file_put_contents($filepath, $content) === false) {
     cli_error('Failed to write access.php file: ' . $filepath);
 }
 cli_writeln('Written access.php to ' . $filepath);
-
-function cli_writeln(string $text): void {
-    fwrite(STDOUT, $text . "\n");
-}
-
-function cli_input(string $prompt): string {
-    fwrite(STDOUT, $prompt);
-    $input = fgets(STDIN);
-    return $input === false ? '' : trim($input);
-}

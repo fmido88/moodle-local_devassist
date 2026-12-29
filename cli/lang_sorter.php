@@ -150,7 +150,3 @@ foreach ($sorted as $file) {
 }
 
 exit(0);
-
-function cli_writeln(string $text): void {
-    fwrite(STDOUT, $text . "\n");
-}

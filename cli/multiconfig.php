@@ -92,15 +92,6 @@ if (count($actions) > 1) {
     cli_error('Please specify only one action at a time.');
 }
 
-function cli_writeln(string $text): void {
-    fwrite(STDOUT, $text);
-}
-
-function cli_line(string $text): string {
-    fwrite(STDOUT, $text);
-    return trim(fgets(STDIN));
-}
-
 $cfgdir = local_devassist_get_config_dirroot();
 $currentconfig = local_devassist_get_current_config_file_path();
 $currentstatus = local_devassist_is_dynamic_config() ? 'dynamic' : 'single';
@@ -148,10 +139,6 @@ if ($options['new']) {
     $site = $options['new'];
     if (local_devassist_create_site_config($site)) {
         if (!local_devassist_is_dynamic_config()) {
-            $backup = local_devassist_backup_current_config();
-            if (!$backup) {
-                cli_error('Failed to backup the current config.php after creating the new site config.');
-            }
             if (!local_devassist_put_dynamic_config()) {
                 cli_error('Failed to convert config.php into the dynamic multi-site loader.');
             }

@@ -140,12 +140,3 @@ if (file_put_contents($targetfile, $content) === false) {
 
 cli_writeln('Added ' . $added . ' missing string(s) to ' . $targetfile);
 exit(0);
-
-function cli_writeln(string $text): void {
-    fwrite(STDOUT, $text . "\n");
-}
-
-function cli_input(string $prompt): ?string {
-    fwrite(STDOUT, $prompt);
-    return fgets(STDIN);
-}

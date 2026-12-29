@@ -60,7 +60,7 @@ class reset_courses extends adhoc_task {
             foreach ($status as $item) {
                 $trace->output($componentstr . ': ' . $item['component'], 1);
                 $trace->output($taskstr . ': ' . $item['item'], 2);
-                $trace->output($statusstr . ': ' . ($item['error'] === false) ? get_string('statusok') : $item['error'], 2);
+                $trace->output($statusstr . ': ' . ($item['error'] === false ? get_string('statusok') : $item['error']), 2);
             }
             $trace->output("\n");
         }
