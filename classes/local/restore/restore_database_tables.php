@@ -237,9 +237,14 @@ class restore_database_tables extends restore_base {
             if (\in_array($table, $oldtables) || str_ends_with($table, '_del')) {
                 continue;
             }
+            // An earlier restore may have left a table with this name, it is kept as it is.
+            $newname = $table . '_del';
+            for ($i = 2; $dbman->table_exists($newname); $i++) {
+                $newname = "{$table}_{$i}_del";
+            }
             try {
-                $dbman->rename_table(new xmldb_table($table), $table . '_del');
-                $this->trace("The table $table was renamed to {$table}_del, delete it manually later...", 1);
+                $dbman->rename_table(new xmldb_table($table), $newname);
+                $this->trace("The table $table was renamed to {$newname}, delete it manually later...", 1);
             } catch (\moodle_exception $e) {
                 $this->trace("The table $table is not in the backup and could not be renamed: " . $e->getMessage(), 1);
             }

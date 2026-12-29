@@ -67,6 +67,7 @@ function check(string $what, bool $ok): void {
 /** Run a backup and move its files away. */
 function run_backup(backup_base $backup, string $thing, string $format): array {
     global $work;
+    array_map('unlink', array_filter(glob(make_temp_directory('local_devassist') . "/{$thing}_*"), 'is_file'));
     $backup->set_format($format);
     $backup->set_chunk_size(70000);
     $backup->process(false);

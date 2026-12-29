@@ -62,6 +62,8 @@ function counts(): array {
 
 /** Back up the database and return the chunk files. */
 function backup(int $chunksize, string $format = 'zip'): array {
+    // Backups kept on the server by earlier runs would be taken as parts of this one.
+    array_map('unlink', glob(make_temp_directory('local_devassist') . '/database_tables_*'));
     $backup = new backup_database_tables(true, false);
     $backup->set_format($format);
     if ($chunksize) {
@@ -96,7 +98,7 @@ function restore(array $files): void {
 }
 
 // Leftovers of an earlier run would get in the way of this one.
-foreach (['lab_extra', 'lab_extra_del'] as $name) {
+foreach (['lab_extra', 'lab_extra_del', 'lab_extra_2_del'] as $name) {
     if ($DB->get_manager()->table_exists($name)) {
         $DB->get_manager()->drop_table(new xmldb_table($name));
     }
@@ -135,6 +137,13 @@ $diff = array_diff_assoc(counts(), $before);
 check('record counts match ' . json_encode($diff), !$diff);
 $id = $DB->insert_record('user_preferences', ['userid' => 2, 'name' => 'labseq', 'value' => '1']);
 check('new records can be added', $id > 0);
+
+// A second restore keeps the table renamed by the first one.
+$DB->get_manager()->create_table($table);
+restore($chunks);
+$dbman = $DB->get_manager();
+check('a second restore renames the new table again', !$dbman->table_exists('lab_extra')
+    && $dbman->table_exists('lab_extra_del') && $dbman->table_exists('lab_extra_2_del'));
 
 // The same round trip with a tar archive.
 set_config('labmarker', 'tar', 'local_devassist');
