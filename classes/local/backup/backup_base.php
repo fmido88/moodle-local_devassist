@@ -18,6 +18,7 @@ namespace local_devassist\local\backup;
 
 use core\exception\coding_exception;
 use local_devassist\form\backup;
+use local_devassist\local\archive;
 use local_devassist\local\backup_restore_base;
 use local_devassist\local\zip_progress;
 
@@ -40,6 +41,9 @@ abstract class backup_base extends backup_restore_base {
      * @var string[]
      */
     protected array $archivedzips = [];
+
+    /** @var string format of the archive, one of archive::formats(). */
+    protected string $format = 'zip';
 
     /**
      * list of pairs [component, filearea] to be excluded
@@ -174,6 +178,18 @@ abstract class backup_base extends backup_restore_base {
     }
 
     /**
+     * Set the format of the archive.
+     *
+     * @param string $format
+     */
+    public function set_format(string $format): void {
+        if (!in_array($format, archive::formats(), true)) {
+            throw new coding_exception("This server cannot write $format archives.");
+        }
+        $this->format = $format;
+    }
+
+    /**
      * Start the whole backup process.
      * @param  bool $printdownloadlink
      * @return void
@@ -242,31 +258,30 @@ abstract class backup_base extends backup_restore_base {
 
     /**
      * Create single full archive then split into binary chunks.
-     * This divides the WHOLE archived ZIP file into fixed-size chunks.
-     * 
-     * @param array $tozipfiles
+     * This divides the WHOLE archive into fixed-size chunks.
+     *
      * @param int $chunksize
      * @param string $basetemp
-     * @param \zip_packer $packer
-     * @param string $ds
      * @return void
      */
-    protected function create_full_archive_and_split(array $tozipfiles, int $chunksize, string $basetemp, \zip_packer $packer, string $ds): void {
+    protected function create_full_archive_and_split(int $chunksize, string $basetemp): void {
         $thing = static::get_supdir_name();
-        $bigzip = $basetemp . $ds . $thing . '_full_' . time() . '.zip';
+        $full = $basetemp . DIRECTORY_SEPARATOR . $thing . '_full_' . time() . '.' . $this->format;
 
-        $this->trace('Creating full archive...');
-        $progress = $this->trace ? new \local_devassist\local\zip_progress(count($tozipfiles), $this->trace) : null;
-        $result = $packer->archive_to_pathname($tozipfiles, $bigzip, false, $progress);
-
-        if (!$result) {
-            $this->trace('Failed to create full archive');
-            return;
+        $this->trace('Creating full archive of ' . count($this->tozipfiles) . ' files...');
+        if ($this->format === 'zip') {
+            $progress = $this->printprogress ? new zip_progress(count($this->tozipfiles), $this->trace) : null;
+            $packer = get_file_packer('application/zip');
+            if (!$packer->archive_to_pathname($this->tozipfiles, $full, false, $progress)) {
+                throw new moodle_exception('restore_badzip', 'local_devassist');
+            }
+        } else {
+            archive::pack($this->format, $this->tozipfiles, $full);
         }
 
         $this->trace('Splitting full archive into chunks...');
-        $this->archivedzips = $this->split_file_into_chunks($bigzip, $chunksize, $basetemp, $ds, $thing);
-        @unlink($bigzip);
+        $this->archivedzips = $this->split_file_into_chunks($full, $chunksize, $basetemp, $thing);
+        @unlink($full);
     }
 
     /**
@@ -275,11 +290,10 @@ abstract class backup_base extends backup_restore_base {
      * @param string $bigfile
      * @param int $chunksize
      * @param string $basetemp
-     * @param string $ds
      * @param string $thing
      * @return string[]
      */
-    protected function split_file_into_chunks(string $bigfile, int $chunksize, string $basetemp, string $ds, string $thing): array {
+    protected function split_file_into_chunks(string $bigfile, int $chunksize, string $basetemp, string $thing): array {
         $handle = fopen($bigfile, 'rb');
         if (!$handle) {
             return [];
@@ -290,8 +304,8 @@ abstract class backup_base extends backup_restore_base {
         $now = time();
 
         while (!feof($handle)) {
-            $partname = "{$thing}_{$now}_chunk_" . str_pad($partnum, 4, '0', STR_PAD_LEFT) . '.zip';
-            $partpath = $basetemp . $ds . $partname;
+            $partname = "{$thing}_{$now}_chunk_" . str_pad($partnum, 4, '0', STR_PAD_LEFT) . '.' . $this->format;
+            $partpath = $basetemp . DIRECTORY_SEPARATOR . $partname;
             $part = fopen($partpath, 'wb');
             
             if (!$part) {
@@ -331,34 +345,22 @@ abstract class backup_base extends backup_restore_base {
             return false;
         }
 
-        $thing     = static::get_supdir_name();
-        $packer    = get_file_packer('application/zip');
         $basetemp  = static::get_temp_dir(true);
-        $ds        = DIRECTORY_SEPARATOR;
         $chunksize = $this->get_chunk_size();
 
-        if ($chunksize === 0) {
-            $chunksize = PHP_INT_MAX;
-        }
+        $this->create_full_archive_and_split($chunksize ?: PHP_INT_MAX, $basetemp);
 
-        $this->create_full_archive_and_split($this->tozipfiles, $chunksize, $basetemp, $packer, $ds);
-
-        $bundling = get_config('local_devassist', 'bundle_archive');
-
-        if ($bundling && count($this->archivedzips) > 1) {
-            $superzip   = $basetemp . DIRECTORY_SEPARATOR . $thing . '_bundle.zip';
+        if (get_config('local_devassist', 'bundle_archive') && count($this->archivedzips) > 1) {
             $batchfiles = [];
-
-            foreach ($this->archivedzips as $zippath) {
-                $batchfiles[basename($zippath)] = $zippath;
+            foreach ($this->archivedzips as $path) {
+                $batchfiles[basename($path)] = $path;
             }
+            $bundle = preg_replace('/chunk_\d+\..*$/', 'bundle.zip', $this->archivedzips[0]);
 
-            $progress = $this->trace ? new zip_progress(count($batchfiles), $this->trace) : null;
             $this->trace('Backing up in one zip file for download...');
-            $done = $packer->archive_to_pathname($batchfiles, $superzip, true, $progress);
-
-            foreach ($this->archivedzips as $zipfile) {
-                @unlink($zipfile);
+            if (get_file_packer('application/zip')->archive_to_pathname($batchfiles, $bundle)) {
+                array_map('unlink', $this->archivedzips);
+                $this->archivedzips = [$bundle];
             }
         }
 
@@ -367,25 +369,6 @@ abstract class backup_base extends backup_restore_base {
         }
 
         return !empty($this->archivedzips);
-    }
-
-    /**
-     * Format chunk file name.
-     * @param  string|int $i
-     * @return string
-     */
-    protected static function format_chunk_name($i) {
-        static $now = 0;
-
-        if (!$now) {
-            $clock = \core\di::get(\core\clock::class);
-            $now   = $clock->time();
-        }
-
-        $thing = static::get_supdir_name();
-        $index = str_pad($i, 4, '0', STR_PAD_LEFT);
-
-        return "{$thing}_{$now}_{$index}.zip";
     }
 
     /**
@@ -404,15 +387,8 @@ abstract class backup_base extends backup_restore_base {
             return;
         }
 
-// Find all chunk part files matching "thing_*chunk*.zip" or zip files.
-        $tempdir = static::get_temp_dir(true);
-        $thing   = static::get_supdir_name();
-        $files   = glob($tempdir . DIRECTORY_SEPARATOR . $thing . '_*chunk*.zip') ?: glob($tempdir . DIRECTORY_SEPARATOR . $thing . '_*.zip');
-
-        if (empty($files)) {
-            echo 'No archive zip files found.';
-            $files = [];
-        }
+        // Only the files of this run, older backups are in the list page.
+        $files = array_values($this->archivedzips);
 
         // Should be one file only.
         foreach ($files as $i => $filepath) {
@@ -444,33 +420,15 @@ abstract class backup_base extends backup_restore_base {
                         i++;
                         if (a) {
                             a.click();
-                            return;
                         }
                         setTimeout(triggerNextDownload, 1000); // Delay to avoid browser blocking
                     }
-                    window.addEventListener('beforeunload', function(e) {
-                        e.preventDefault();
-                        e.returnValue = 'Downloads are in progress.';
-                    });
                     triggerNextDownload();
                 })();
             JS;
 
             echo \html_writer::script($script);
         }
-    }
-
-    /**
-     * Perform deleting of backup files.
-     * @return void
-     */
-    public static function delete() {
-        require_sesskey();
-
-        $filename = required_param('deletefile', PARAM_FILE);
-        $tempdir  = static::get_temp_dir(true);
-        $filepath = $tempdir . DIRECTORY_SEPARATOR . $filename;
-        @unlink($filepath);
     }
 
     /**

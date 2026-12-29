@@ -45,6 +45,8 @@ if ($data = $form->get_data()) {
 
     $backup = \local_devassist\local\backup\backup_base::get_instance($data->type);
 
+    $backup->set_format($data->format);
+
     if (!empty($data->chunksize)) {
         $backup->set_chunk_size($data->chunksize);
     }

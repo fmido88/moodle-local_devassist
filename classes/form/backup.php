@@ -16,6 +16,7 @@
 
 namespace local_devassist\form;
 
+use local_devassist\local\archive;
 use local_devassist\local\backup\backup_base;
 use local_devassist\local\backup\backup_database_tables;
 
@@ -42,6 +43,11 @@ class backup extends \moodleform {
         $options = backup_base::get_options();
         $mform->addElement('select', 'type', get_string('backup_type', 'local_devassist'), $options);
         $mform->addHelpButton('type', 'backup_type', 'local_devassist');
+
+        $formats = archive::formats();
+        $mform->addElement('select', 'format', get_string('backup_format', 'local_devassist'),
+            array_combine($formats, $formats));
+        $mform->addHelpButton('format', 'backup_format', 'local_devassist');
 
         $mform->addElement('text', 'chunksize', get_string('chunksize', 'local_devassist'));
         $mform->setType('chunksize', PARAM_ALPHANUM);

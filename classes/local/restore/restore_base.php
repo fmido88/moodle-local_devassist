@@ -17,8 +17,9 @@
 namespace local_devassist\local\restore;
 
 use core\exception\coding_exception;
-use local_devassist\form\restore as upload_form;
+use local_devassist\local\archive;
 use local_devassist\local\backup_restore_base;
+use local_devassist\local\backup_set;
 use local_devassist\local\zip_progress;
 use zip_packer;
 
@@ -30,17 +31,8 @@ use zip_packer;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 abstract class restore_base extends backup_restore_base {
-    /**
-     * The restore form.
-     * @var upload_form
-     */
-    protected upload_form $zipform;
-
-    /**
-     * The path of the zip file in the temp directory.
-     * @var string[]
-     */
-    protected array $zipfiles = [];
+    /** @var array<string, string> paths of the backup files keyed by their names. */
+    protected array $source = [];
 
     /**
      * Return the location at which the zip file should be extracted.
@@ -64,12 +56,6 @@ abstract class restore_base extends backup_restore_base {
             throw $e;
         }
 
-        if ($this->deleteoriginal) {
-            foreach ($this->zipfiles as $file) {
-                @unlink($file);
-            }
-        }
-
         $this->finished();
     }
 
@@ -82,133 +68,88 @@ abstract class restore_base extends backup_restore_base {
     abstract protected function restore();
 
     /**
-     * Wrapper around moodleform::filegetcontent to avoid thrown errors.
-     * @param  int              $i
-     * @return bool|string|null
+     * Set the backup files to restore from, must be called before process().
+     *
+     * @param array<string, string> $source paths keyed by file name.
      */
-    private function get_file_content($i) {
-        $content = null;
-
-        try {
-            $content = @$this->zipform->get_file_content('zipfile' . $i);
-        } catch (\Throwable $e) {
-            return null;
-        }
-
-        return $content;
+    public function set_source(array $source): void {
+        $this->source = $source;
     }
 
     /**
-     * Extract the zip file content to the specific location.
+     * Extract the backup to the specific location.
      * @return void
      */
     protected function extract() {
-        global $USER;
-        $i             = 0;
-        $submitteddata = $this->zipform->get_data();
+        $work = make_request_directory();
+        $archive = $this->join($this->source, $work);
 
-        $fs      = get_file_storage();
-        $context = \context_user::instance($USER->id);
-
-        $tempdir = static::get_temp_dir(true);
-        $thingname = $this->get_supdir_name();
-        $fullzipfilename = $tempdir . DIRECTORY_SEPARATOR . $thingname . '_full_restored.zip';
-        $fullzipfilename = self::fix_directory_separator($fullzipfilename);
-
-        $zfile = fopen($fullzipfilename, 'w');
-        $tobecleaned = [];
-
-        while (($content = $this->get_file_content($i)) !== null) {
-            fwrite($zfile, $content);
-            $this->trace("Merging zipfile $i chunk into full archive...");
-            $draftid = @$submitteddata->{"zipfile$i"};
-            if ($draftid) {
-                $tobecleaned[] = $draftid;
-            }
-            $i++;
-        }
-        fclose($zfile);
-
-        $zip = new zip_packer();
-        $progress = $this->printprogress ? new zip_progress(-1, $this->trace, 'extract') : null;
-        if (!$zip->extract_to_pathname($fullzipfilename, static::get_unzip_location(), null, $progress)) {
-            throw new \moodle_exception('restore_badzip', 'local_devassist');
+        // A bundle zip holds the parts of the real archive.
+        $parts = $this->bundled_parts($archive, $work);
+        if ($parts) {
+            $archive = $this->join($parts, make_request_directory());
         }
 
-        $this->zipfiles[] = $fullzipfilename;
-
-        if ($this->deleteoriginal) {
-            @unlink($fullzipfilename);
-        }
-
-        // Check if the extracted zip file contains another zip files.
-        // This could happen if the user uploaded the bundle zip.
-        $this->extract_bundle(static::get_unzip_location());
-
-        foreach ($tobecleaned as $draftid) {
-            $fs->delete_area_files($context->id, 'user', 'draft', $draftid);
-        }
-    }
-
-    /**
-     * Extract the archives inside a bundle zip. Chunks are pieces of one archive,
-     * so they are joined again before extracting.
-     *
-     * @param string $path the directory the bundle was extracted to.
-     * @return void
-     */
-    protected function extract_bundle(string $path) {
-        $archives = [];
-        foreach (glob($path . DIRECTORY_SEPARATOR . '*.zip') as $filename) {
-            $name = preg_replace('/_chunk_\d+\.zip$/', '', $filename);
-            $archives[$name][] = $filename;
-        }
-
-        foreach ($archives as $name => $chunks) {
-            sort($chunks);
-            $archive = $chunks[0];
-            if (\count($chunks) > 1) {
-                $archive = $name . '_joined.zip';
-                $joined = fopen($archive, 'w');
-                foreach ($chunks as $chunk) {
-                    $handle = fopen($chunk, 'r');
-                    stream_copy_to_stream($handle, $joined);
-                    fclose($handle);
-                    unlink($chunk);
-                }
-                fclose($joined);
-            }
-
+        $format = archive::detect($archive);
+        $destination = static::get_unzip_location();
+        $this->trace("Extracting the $format archive...");
+        if ($format === 'zip') {
             $progress = $this->printprogress ? new zip_progress(-1, $this->trace, 'extract') : null;
             $zip = new zip_packer();
-            if (!$zip->extract_to_pathname($archive, $path, null, $progress)) {
+            if (!$zip->extract_to_pathname($archive, $destination, null, $progress)) {
                 throw new \moodle_exception('restore_badzip', 'local_devassist');
             }
-            @unlink($archive);
+        } else if ($format !== null) {
+            archive::unpack($format, $archive, $destination);
+        } else {
+            throw new \moodle_exception('restore_badzip', 'local_devassist');
         }
+        @unlink($archive);
     }
 
     /**
-     * Set the restore form.
-     * must be called before process.
-     * @param  upload_form $zipform
-     * @return void
+     * Join the parts of an archive into one file.
+     *
+     * @param array $parts paths keyed by file name.
+     * @param string $directory where to write the file.
+     * @return string
      */
-    public function set_upload_form(upload_form $zipform) {
-        $this->zipform = $zipform;
+    protected function join(array $parts, string $directory): string {
+        $archive = $directory . DIRECTORY_SEPARATOR . 'archive';
+        try {
+            backup_set::join($parts, $archive);
+        } catch (\UnexpectedValueException $e) {
+            throw new \moodle_exception('restore_badparts', 'local_devassist', '', $e->getMessage());
+        }
+        return $archive;
     }
 
     /**
-     * Get the restore form.
-     * @return upload_form
+     * Get the parts inside a bundle zip.
+     *
+     * @param string $archive
+     * @param string $directory where to extract the bundle.
+     * @return array paths keyed by file name, empty if the archive is not a bundle.
      */
-    public function get_uploading_zip_form() {
-        if (isset($this->zipform)) {
-            return $this->zipform;
+    protected function bundled_parts(string $archive, string $directory): array {
+        if (archive::detect($archive) !== 'zip') {
+            return [];
         }
-        $this->zipform = new upload_form();
-
-        return $this->zipform;
+        $zip = new zip_packer();
+        $entries = $zip->list_files($archive);
+        foreach ($entries ?: [] as $entry) {
+            if (!preg_match(backup_set::PATTERN, $entry->pathname)) {
+                return [];
+            }
+        }
+        if (!$entries || !$zip->extract_to_pathname($archive, $directory . '/bundle')) {
+            return [];
+        }
+        $parts = [];
+        foreach ($entries as $entry) {
+            $parts[$entry->pathname] = $directory . '/bundle/' . $entry->pathname;
+        }
+        return $parts;
     }
 
     /**

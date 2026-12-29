@@ -37,12 +37,17 @@ if ($form->is_cancelled()) {
     $url = new moodle_url($PAGE->url);
     $url->remove_all_params();
     redirect($url);
-} else if (($data = $form->get_data()) && $data->uploaded) {
-    $restorer = restore_base::get_instance($data->type);
-    $restorer->set_upload_form($form);
+} else if ($data = $form->get_data()) {
+    [$type, $source] = local_devassist\form\restore::get_source($data);
+    $restorer = restore_base::get_instance($type);
+    $restorer->set_source($source);
     echo $OUTPUT->header();
     $restorer->process();
     exit;
+}
+
+if ($set = optional_param('set', '', PARAM_ALPHANUMEXT)) {
+    $form->set_data(['set' => $set]);
 }
 
 echo $OUTPUT->header();

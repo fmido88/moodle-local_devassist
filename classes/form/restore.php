@@ -16,6 +16,7 @@
 
 namespace local_devassist\form;
 
+use local_devassist\local\backup_set;
 use local_devassist\local\restore\restore_base;
 
 defined('MOODLE_INTERNAL') || die();
@@ -39,79 +40,69 @@ class restore extends \moodleform {
         $mform->addElement('header', 'general', get_string('restore', 'local_devassist'));
         $mform->addHelpButton('general', 'restore', 'local_devassist');
 
-        $number = $this->optional_param('number', 0, PARAM_INT);
-
-        if (!$number) {
-            $mform->addElement('text', 'number', get_string('numberofchunks', 'local_devassist'));
-            $mform->setDefault('number', 1);
-            $mform->addRule('number', null, 'required');
-
-            $options = restore_base::get_options();
-            $mform->addElement('select', 'type', get_string('restore_type', 'local_devassist'), $options);
-            $mform->addHelpButton('type', 'restore_type', 'local_devassist');
-
-            $mform->addElement(
-                'static',
-                'restore_plugins',
-                $options['plugins'],
-                get_string('restore_plugins_help', 'local_devassist')
-            );
-            $mform->hideIf('restore_plugins', 'type', 'neq', 'plugins');
-
-            $mform->addElement(
-                'static',
-                'restore_database_tables',
-                $options['database_tables'],
-                get_string('restore_database_tables_help', 'local_devassist')
-            );
-            $mform->hideIf('restore_database_tables', 'type', 'neq', 'database_tables');
-
-            $mform->addElement(
-                'static',
-                'restore_files',
-                $options['files'],
-                get_string('restore_files_help', 'local_devassist')
-            );
-            $mform->hideIf('restore_files', 'type', 'neq', 'files');
-        } else {
-            $mform->addElement('hidden', 'number', $number);
-            $mform->addElement('hidden', 'type');
-            $mform->settype('type', PARAM_ALPHAEXT);
+        $sets = ['' => get_string('restore_upload', 'local_devassist')];
+        foreach (backup_set::find(make_temp_directory('local_devassist')) as $key => $set) {
+            $sets[$key] = get_string('backup_' . $set->thing, 'local_devassist') . ', ' . userdate($set->time)
+                . ', ' . $set->format . ', ' . display_size($set->size);
         }
+        $mform->addElement('select', 'set', get_string('restore_source', 'local_devassist'), $sets);
 
-        $mform->setType('number', PARAM_INT);
+        $mform->addElement('filemanager', 'archives', get_string('restore_files_upload', 'local_devassist'), null,
+            ['maxbytes' => 0, 'subdirs' => 0, 'maxfiles' => -1]);
+        $mform->hideIf('archives', 'set', 'neq', '');
 
-        for ($i = 0; $i < $number; $i++) {
-            $elementname = 'zipfile' . $i;
-
-            $serial = '_' . str_pad($i, 4, '0', STR_PAD_LEFT);
-
-            $mform->addElement(
-                'filepicker',
-                $elementname,
-                get_string('uploadzipfile', 'local_devassist', $serial),
-                null,
-                ['accepted_types' => '.zip', 'maxbytes' => 0]
-            );
-            $mform->addHelpButton($elementname, 'uploadzipfile', 'local_devassist');
-            $mform->addRule($elementname, null, 'required', null, 'client');
-        }
-
-        if ($number) {
-            $mform->addElement('hidden', 'uploaded');
-            $mform->setConstant('uploaded', true);
-        } else {
-            $mform->addElement('hidden', 'uploaded', false);
-        }
-
-        $mform->setType('uploaded', PARAM_BOOL);
+        $options = ['' => get_string('restore_auto', 'local_devassist')] + restore_base::get_options();
+        $mform->addElement('select', 'type', get_string('restore_type', 'local_devassist'), $options);
+        $mform->addHelpButton('type', 'restore_type', 'local_devassist');
 
         backup::add_maintenance_note($mform);
+        $mform->addElement('checkbox', 'confirm', get_string('restore_confirm', 'local_devassist'));
+        $mform->addRule('confirm', null, 'required', null, 'client');
 
-        if ($number) {
-            $this->add_action_buttons(true, get_string('restorefromzipfile', 'local_devassist'));
-        } else {
-            $this->add_action_buttons(false, get_string('next'));
+        $this->add_action_buttons(true, get_string('restore', 'local_devassist'));
+    }
+
+    /**
+     * Find the files to restore and the kind of backup they are.
+     *
+     * @param object $data submitted data.
+     * @return array{0: string|null, 1: array} the kind and the paths keyed by name.
+     */
+    public static function get_source(object $data): array {
+        global $USER;
+        $source = [];
+        if (!empty($data->set)) {
+            $sets = backup_set::find(make_temp_directory('local_devassist'));
+            $source = isset($sets[$data->set]) ? $sets[$data->set]->files : [];
+        } else if (!empty($data->archives)) {
+            $context = \context_user::instance($USER->id);
+            $files = get_file_storage()->get_area_files($context->id, 'user', 'draft', $data->archives, 'filename', false);
+            $directory = make_request_directory();
+            foreach ($files as $file) {
+                $path = $directory . '/' . $file->get_filename();
+                $file->copy_content_to($path);
+                $source[$file->get_filename()] = $path;
+            }
         }
+        $type = !empty($data->type) ? $data->type : backup_set::thing(array_keys($source));
+        return [$type, $source];
+    }
+
+    /**
+     * Check there is something to restore.
+     *
+     * @param array $data
+     * @param array $files
+     * @return array
+     */
+    public function validation($data, $files) {
+        $errors = [];
+        [$type, $source] = self::get_source((object)$data);
+        if (!$source) {
+            $errors['archives'] = get_string('required');
+        } else if (!$type) {
+            $errors['type'] = get_string('restore_unknowntype', 'local_devassist');
+        }
+        return $errors;
     }
 }

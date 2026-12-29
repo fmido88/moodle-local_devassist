@@ -27,7 +27,7 @@ require('../../config.php');
 require_admin();
 
 $download = optional_param('downloadfile', null, PARAM_FILE);
-$delete = optional_param('deletefile', null, PARAM_FILE);
+$delete = optional_param('deleteset', '', PARAM_ALPHANUMEXT);
 
 $url = new moodle_url('/local/devassist/backuplist.php', []);
 $PAGE->set_url($url);
@@ -43,65 +43,40 @@ if ($download && confirm_sesskey()) {
 }
 
 if ($delete && confirm_sesskey()) {
-    local_devassist\local\backup\backup_base::delete();
+    $sets = local_devassist\local\backup_set::find(make_temp_directory('local_devassist'));
+    array_map('unlink', isset($sets[$delete]) ? $sets[$delete]->files : []);
     redirect($url);
 }
 
-// Find all zip files matching "thing_*.zip".
-$tempdir = make_temp_directory('local_devassist');
-$things  = local_devassist\local\backup\backup_base::get_options();
-
 $table = new html_table();
 $table->head = [
-    'size'       => get_string('filesize', 'local_devassist'),
-    'name'       => get_string('filename', 'local_devassist'),
-    'backuptime' => get_string('backuptime', 'local_devassist'),
-    'download'   => get_string('download', 'local_devassist'),
-    'delete'     => get_string('delete', 'local_devassist'),
+    get_string('backup_type', 'local_devassist'),
+    get_string('backuptime', 'local_devassist'),
+    get_string('backup_format', 'local_devassist'),
+    get_string('filesize', 'local_devassist'),
+    get_string('download', 'local_devassist'),
+    get_string('actions'),
 ];
 
-$formatsize = function(int $bytes) {
-    $kilobytes = $bytes / 1024;
-    $megabytes = $kilobytes / 1024;
-    if ($megabytes > 1) {
-        return format_float($megabytes, 2) . ' MB';
+foreach (local_devassist\local\backup_set::find(make_temp_directory('local_devassist')) as $key => $set) {
+    $downloads = [];
+    foreach (array_keys($set->files) as $i => $name) {
+        $link = new moodle_url($url, ['downloadfile' => $name, 'sesskey' => sesskey()]);
+        $downloads[] = html_writer::link($link, $i + 1, ['class' => 'btn btn-secondary btn-sm', 'title' => $name]);
     }
-    if ($kilobytes > 1) {
-        return format_float($kilobytes, 2) . ' KB';
-    }
-    return $bytes . ' B';
-};
-
-foreach (array_keys($things) as $thing) {
-    $files = glob($tempdir . DIRECTORY_SEPARATOR . $thing . '_*.zip');
-    if ($files === false) {
-        continue;
-    }
-
-    foreach ($files as $file) {
-        $name = basename($file);
-        $download = new moodle_url($url, ['downloadfile' => $name, 'sesskey' => sesskey()]);
-        $download = html_writer::link($download, get_string('download', 'local_devassist'), ['class' => 'btn btn-secondary']);
-
-        $delete = new moodle_url($url, ['deletefile' => $name, 'sesskey' => sesskey()]);
-        $delete = html_writer::link($delete, get_string('delete', 'local_devassist'), ['class' => 'btn btn-secondary']);
-        $table->data[] = [
-            'size'       => $formatsize(filesize($file)),
-            'name'       => $name,
-            'backuptime' => userdate(filemtime($file)),
-            'download'   => $download,
-            'delete'     => $delete,
-        ];
-    }
+    $restore = new moodle_url('/local/devassist/restore.php', ['set' => $key]);
+    $delete = new moodle_url($url, ['deleteset' => $key, 'sesskey' => sesskey()]);
+    $table->data[] = [
+        get_string('backup_' . $set->thing, 'local_devassist'),
+        userdate($set->time),
+        $set->format,
+        display_size($set->size),
+        implode(' ', $downloads),
+        html_writer::link($restore, get_string('restore', 'local_devassist'), ['class' => 'btn btn-secondary btn-sm'])
+        . ' ' . $OUTPUT->action_link($delete, get_string('delete'), new confirm_action(get_string('areyousure')),
+            ['class' => 'btn btn-outline-danger btn-sm']),
+    ];
 }
-
-usort($table->data, function($a, $b) {
-    $order = $a['backuptime'] <=> $b['backuptime'];
-    if ($order === 0) {
-        $order = strcasecmp($a['name'], $b['name']);
-    }
-    return $order;
-});
 
 echo $OUTPUT->header();
 
