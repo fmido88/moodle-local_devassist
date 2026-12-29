@@ -35,7 +35,7 @@ final class backup_database_tables_test extends \advanced_testcase {
     private function backup_and_extract(string $format): string {
         $backup = new local\backup\backup_database_tables(true, false);
         $backup->set_format($format);
-        $backup->set_chunk_size(20000);
+        $backup->set_chunk_size(local\backup\backup_base::MIN_CHUNK_SIZE);
         $backup->add_to_ignore('badge');
         $backup->process(false);
 

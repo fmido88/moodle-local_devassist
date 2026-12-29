@@ -41,19 +41,6 @@ abstract class backup_restore_base {
     ];
 
     /**
-     * The temp directory name for the the current type of backup.
-     * @var string
-     */
-    protected static $tempdir;
-
-    /**
-     * Base directory temp name
-     * usually {tempdir}/local_devassist.
-     * @var string
-     */
-    protected static $basetempdir;
-
-    /**
      * Trace progress object.
      * @var progress_trace
      */
@@ -102,25 +89,13 @@ abstract class backup_restore_base {
      * @return string
      */
     protected static function get_temp_dir($base = false) {
-        if (!$base && !empty(static::$tempdir)) {
-            return static::$tempdir;
-        } else if ($base && !empty(static::$basetempdir)) {
-            return static::$basetempdir;
-        }
-
+        // Not cached: the temp directory can be removed between two calls.
         $tempname = 'local_devassist';
-
         if (!$base) {
             $tempname .= DIRECTORY_SEPARATOR . static::get_supdir_name();
-
-            static::$tempdir = self::fix_directory_separator(make_temp_directory($tempname));
-
-            return static::$tempdir;
         }
 
-        static::$basetempdir = self::fix_directory_separator(make_temp_directory($tempname));
-
-        return static::$basetempdir;
+        return self::fix_directory_separator(make_temp_directory($tempname));
     }
 
     /**

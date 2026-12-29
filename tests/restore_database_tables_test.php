@@ -87,6 +87,8 @@ final class restore_database_tables_test extends \advanced_testcase {
 
     public function test_a_failed_restore_changes_nothing(): void {
         global $DB;
+        // The rollback of the restore must not be nested in the transaction of the test.
+        $this->preventResetByRollback();
         $DB->insert_record('user_preferences', ['userid' => 2, 'name' => 'old', 'value' => '1']);
         $before = $DB->get_records('user_preferences');
 

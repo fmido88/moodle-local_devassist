@@ -36,11 +36,24 @@ Feature: Developer assistant pages
     And I set the field "type" to "local"
     And I set the field "local" to "devassist"
     And I press "Submit"
-    Then I should see "local_devassist" in the "region-main" "region"
+    Then I should see "local_devassist" in the "h3" "css_element"
 
   Scenario: Open the missing strings report
     When I visit "/local/devassist/missing_strings.php?fullcomponent=local_devassist&lang=en"
     Then I should see "Search for missing language string"
+
+  # The pages are only opened. Never submit the multi-site page here, it rewrites config.php.
+  Scenario Outline: Open the other developer pages
+    When I visit "/local/devassist/<page>.php"
+    Then I should see "<text>"
+
+    Examples:
+      | page                  | text                  |
+      | lang_sorter           | Language strings sorter           |
+      | resetcourses          | Reset courses                 |
+      | multisite             | Multi-site config manager                 |
+      | testcode              | Evaluate a php code                  |
+      | editpluginserverfiles | Edit plugin php files                 |
 
   # Nothing is saved, so no file of the plugin changes.
   @javascript
