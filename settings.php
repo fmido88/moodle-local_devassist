@@ -66,6 +66,13 @@ if ($hassiteconfig) {
         );
         $ADMIN->add('local_devassist_pages', $multisite);
 
+        // Check a plugin before a release.
+        $ADMIN->add('local_devassist_pages', new admin_externalpage(
+            'local_devassist_release_check',
+            get_string('release_check', 'local_devassist'),
+            new moodle_url('/local/devassist/release_check.php')
+        ));
+
         // Lang string sorter.
         $langsorter = new admin_externalpage(
             'local_devassest_lang_sorter',
