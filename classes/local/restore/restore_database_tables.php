@@ -46,7 +46,7 @@ class restore_database_tables extends restore_base {
     #[\Override]
     protected function restore() {
         global $DB;
-        $path = self::get_unzip_location();
+        $path = static::get_unzip_location();
         $this->trace("restore from $path");
 
         // Reading the list removes tables.json, so only table files are left.
@@ -252,7 +252,7 @@ class restore_database_tables extends restore_base {
      */
     protected function get_the_old_tables_list($path = null) {
         if ($path === null) {
-            $path = self::get_unzip_location();
+            $path = static::get_unzip_location();
         }
 
         if (is_file($path)) {
