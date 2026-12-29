@@ -139,6 +139,19 @@ class common {
         return $enabled;
     }
     /**
+     * Refuse a request which changes something unless a site manager sent it from a form of this site.
+     *
+     * @return void
+     */
+    public static function require_post_action(): void {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            throw new \moodle_exception('postrequired', 'local_devassist');
+        }
+        require_sesskey();
+        require_capability('moodle/site:config', \context_system::instance());
+    }
+
+    /**
      * Add plugin selection elements to a form.
      *
      * @param \MoodleQuickForm $mform

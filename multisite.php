@@ -26,6 +26,7 @@ require_once(__DIR__ . '/configslib.php');
 
 require_admin();
 local_devassist\common::check_developer_tools_enabled();
+local_devassist\common::check_developer_tools_enabled();
 
 $url = new moodle_url('/local/devassist/multisite.php');
 $PAGE->set_url($url);
@@ -46,7 +47,8 @@ $message = '';
 $messageType = 'info';
 
 $site = local_devassist_normalize_site_name($site);
-if ($action === 'create' && confirm_sesskey()) {
+if ($action === 'create') {
+    local_devassist\common::require_post_action();
     if (empty($domain)) {
         $message = get_string('multisite_missing_domain', 'local_devassist');
         $messageType = 'error';
@@ -70,7 +72,8 @@ if ($action === 'create' && confirm_sesskey()) {
 }
 
 if ($action === 'delete' && $site) {
-    if ($confirm && confirm_sesskey()) {
+    if ($confirm) {
+        local_devassist\common::require_post_action();
         if (local_devassist_delete_site_config($site)) {
             $message = get_string('multisite_deleted', 'local_devassist', local_devassist_denormalize_site_name($site));
             $messageType = 'success';
@@ -91,7 +94,8 @@ if ($action === 'delete' && $site) {
     }
 }
 
-if ($action === 'save' && $site && confirm_sesskey()) {
+if ($action === 'save' && $site) {
+    local_devassist\common::require_post_action();
     if (local_devassist_save_site_config($site, $content)) {
         redirect($url, get_string('multisite_saved', 'local_devassist', local_devassist_denormalize_site_name($site)), null, 'success');
     }

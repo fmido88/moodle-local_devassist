@@ -42,6 +42,7 @@ $PAGE->set_title($title);
 
 $PAGE->set_pagelayout('admin');
 
+local_devassist\common::check_developer_tools_enabled();
 local_devassist_display_developer_confirmation();
 
 $file   = optional_param('file', null, PARAM_PATH);
@@ -59,7 +60,8 @@ if ($cancel) {
     redirect($url);
 }
 
-if ($file && $code && confirm_sesskey()) {
+if ($file && $code) {
+    local_devassist\common::require_post_action();
     $temp = make_backup_temp_directory('local_devassist');
 
     $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);

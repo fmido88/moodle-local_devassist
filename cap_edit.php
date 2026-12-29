@@ -56,7 +56,7 @@ $error = '';
 $preview = '';
 try {
     if ($action !== '') {
-        require_sesskey();
+        local_devassist\common::require_post_action();
         $rows = json_decode($json, true, 16, JSON_THROW_ON_ERROR);
         if ($action === 'save') {
             if ($editor->save($rows)) {

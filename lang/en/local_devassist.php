@@ -105,6 +105,7 @@ $string['multisite_action'] = 'Actions';
 $string['multisite_edit_site'] = 'Edit the configuration of {$a}';
 $string['multisite_file_contents'] = 'File contents';
 $string['multisite_site'] = 'Site';
+$string['postrequired'] = 'Send this from the form on its page.';
 $string['restcoursesqueued'] = 'The course reset has been queued and will run in the background.';
 $string['multisite_dataroot'] = 'Data folder of the new site';
 $string['multisite_dbname'] = 'Database name of the new site';

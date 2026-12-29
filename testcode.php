@@ -41,6 +41,10 @@ $code = optional_param('code', null, PARAM_RAW);
 
 $output = '';
 
+if ($code !== null && $code !== '') {
+    local_devassist\common::require_post_action();
+}
+
 if ($code) {
     /**
      * @var moodle_transaction
@@ -85,6 +89,9 @@ $mform->addElement('textarea', 'code', 'Code');
 if ($code) {
     $mform->setDefault('code', $code);
 }
+
+$mform->addElement('hidden', 'sesskey', sesskey());
+$mform->setType('sesskey', PARAM_ALPHANUM);
 
 $mform->addElement('submit', 'eval', 'Evaluate');
 
