@@ -79,23 +79,33 @@ class missing_strings {
      */
     protected array $exclude = [];
     /**
+     * Identifiers of this component which the code uses.
+     * @var array<string, bool>
+     */
+    protected array $used = [];
+
+    /**
      * Construct a utility class to search for missing strings in a specific component.
      * @param string $component
      * @param string $lang the language code (default English "en")
+     * @param ?string $rootpath directory of the plugin, found from the component by default.
      */
-    public function __construct($component, $lang = 'en') {
+    public function __construct($component, $lang = 'en', ?string $rootpath = null) {
 
         $this->component = clean_param($component, PARAM_COMPONENT);
         list($this->type, $this->plugin) = explode('_', $this->component, 2);
 
-        $pluginman = core_plugin_manager::instance();
-        $this->info = $pluginman->get_plugin_info($this->component);
-        if ($this->info === null) {
-            debugging("The component $component is not existed...");
-            return;
+        $this->lang = $lang;
+        if ($rootpath === null) {
+            $info = core_plugin_manager::instance()->get_plugin_info($this->component);
+            if ($info === null) {
+                debugging("The component $component is not existed...");
+                return;
+            }
+            $this->info = $info;
+            $rootpath = $info->rootdir;
         }
-
-        $this->rootpath = $this->info->rootdir;
+        $this->rootpath = $rootpath;
 
         $special = [
             'access'   => "/db/access.php",
@@ -123,7 +133,7 @@ class missing_strings {
             $thirdparty = simplexml_load_file($this->rootpath . "/thirdpartylibs.xml");
             // I need to read the tags location from each tag library.
             foreach ($thirdparty->xpath('/libraries/library/location') as $location) {
-                $this->exclude[] = $this->rootpath . "/$location";
+                $this->exclude[] = $this->rootpath . '/' . trim((string)$location, '/');
             }
         }
     }
@@ -133,10 +143,49 @@ class missing_strings {
      * @return array of missing strings
      */
     public function get_missing_strings() {
+        if (!isset($this->rootpath)) {
+            return [];
+        }
+        $this->strings = [];
         $this->check_mandatory_strings();
         $this->scan_files($this->rootpath);
-        return array_unique($this->strings);
+        return array_values(array_unique($this->strings));
     }
+
+    /**
+     * Get strings of the language file which no scanned code asks for.
+     * Identifiers built at run time cannot be found, so these are only possibly unused.
+     * Call after get_missing_strings().
+     *
+     * @return string[]
+     */
+    public function get_unused_strings(): array {
+        return array_values(array_diff(array_keys($this->load_lang('en')), array_keys($this->used)));
+    }
+
+    /**
+     * Get the English strings which the chosen language does not have.
+     *
+     * @return string[]
+     */
+    public function get_untranslated_strings(): array {
+        if ($this->lang === 'en' || !isset($this->rootpath)) {
+            return [];
+        }
+        return array_values(array_keys(array_diff_key($this->load_lang('en'), $this->load_lang($this->lang))));
+    }
+
+    /**
+     * Load the strings of one language of the plugin.
+     *
+     * @param string $lang
+     * @return array
+     */
+    protected function load_lang(string $lang): array {
+        $file = "{$this->rootpath}/lang/$lang/{$this->component}.php";
+        return is_file($file) ? local\lang_file::load($file) : [];
+    }
+
     /**
      * Check for some mandatory strings for certain types
      * of plugins
@@ -174,8 +223,14 @@ class missing_strings {
             $component = $this->component;
         }
 
+        // Activities may be named without the mod_ prefix.
+        if ($this->type === 'mod' && $component === $this->plugin) {
+            $component = $this->component;
+        }
+
         $exist = false;
         if ($component === $this->component) {
+            $this->used[$key] = true;
             $exist = array_key_exists($key, $this->exist);
         } else {
             if (!isset($this->strman)) {
@@ -233,7 +288,9 @@ class missing_strings {
         $dir = dir($source);
         while (false !== ($entry = $dir->read())) {
             // Skip pointers and third party libraries.
-            if ($entry == '.' || $entry == '..' || $this->exclude("$source/$entry")) {
+            if ($entry == '.' || $entry == '..' || $this->exclude("$source/$entry")
+                    || in_array($entry, ['.git', 'node_modules', 'vendor', 'tests'])
+                    || ($entry === 'build' && basename($source) === 'amd')) {
                 continue;
             }
 
@@ -294,7 +351,7 @@ class missing_strings {
             foreach ($collections as $type) {
                 $this->check_string_exist($type->get_summary());
                 $fields = $type->get_privacy_fields();
-                foreach ($fields as $field) {
+                foreach ($fields ?? [] as $field) {
                     if (!empty($field)) {
                         $this->check_string_exist($field);
                     }
@@ -356,7 +413,7 @@ class missing_strings {
         $filecontents = file_get_contents($file);
 
         // Regular expression to match get_string() and lang_string() calls.
-        $pattern = '/(get_string|new\s+lang_string|->string_for_js)\s*\(\s*[\'"]([^\'"]+)[\'"](?:\s*,\s*([^)\s]+))?/';
+        $pattern = '/(get_string|new\s+\\\\?lang_string|->string_for_js)\s*\(\s*[\'"]([^\'"]+)[\'"](?:\s*,\s*([^)\s]+))?/';
 
         // Search for every function call and extract $identifier and $component.
         preg_match_all($pattern, $filecontents, $matches, PREG_SET_ORDER);
@@ -385,6 +442,16 @@ class missing_strings {
         }
 
         $this->look_for_help_button($filecontents);
+
+        // Strings for javascript: strings_for_js(['one', 'two'], 'component').
+        $pattern = '/->strings_for_js\s*\(\s*\[([^\]]*)\]\s*,\s*[\'"]([a-z0-9_]+)[\'"]/';
+        preg_match_all($pattern, $filecontents, $calls, PREG_SET_ORDER);
+        foreach ($calls as $call) {
+            preg_match_all('/[\'"]([^\'"$]+)[\'"]/', $call[1], $keys);
+            foreach ($keys[1] as $key) {
+                $this->check_string_exist($key, $call[2]);
+            }
+        }
     }
 
     /**

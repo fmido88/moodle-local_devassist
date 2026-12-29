@@ -98,7 +98,7 @@ class missing_strings extends \moodleform {
         common::add_plugins_selection_options($mform);
 
         $strman = get_string_manager();
-        $languages = $strman->get_list_of_languages();
+        $languages = $strman->get_list_of_translations();
 
         $lang = $mform->addElement('select', 'lang', get_string('language'), $languages);
         $lang->setSelected($this->lang ?? 'en');
@@ -114,7 +114,7 @@ class missing_strings extends \moodleform {
     protected function add_strings_definition($strings) {
         $mform = $this->_form;
 
-        $language = get_string_manager()->get_list_of_languages()[$this->lang];
+        $language = get_string_manager()->get_list_of_translations()[$this->lang] ?? $this->lang;
         $title = get_string('missing_strings', 'local_devassist', $this->fullcomponent) . "\"$language\"";
         $mform->addElement('header', 'missing_strings', $title);
 

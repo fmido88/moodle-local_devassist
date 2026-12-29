@@ -45,7 +45,7 @@ if ($type = optional_param('type', null, PARAM_PLUGIN)) {
 }
 
 $data['fullcomponent'] = optional_param('fullcomponent', null, PARAM_COMPONENT);
-$data['lang'] = optional_param('lang', 'en', PARAM_ALPHA);
+$data['lang'] = optional_param('lang', 'en', PARAM_LANG) ?: 'en';
 
 $mform = new local_devassist\form\missing_strings(null, $data);
 if ($mform->is_cancelled()) {
@@ -67,5 +67,22 @@ if ($result = $mform->add_string_file()) {
 echo $OUTPUT->header();
 
 $mform->display();
+
+$component = $data['fullcomponent'] ?: (empty($data['type']) || empty($data[$data['type']]) ? ''
+    : $data['type'] . '_' . $data[$data['type']]);
+if ($component && core_component::get_component_directory($component)) {
+    $finder = new local_devassist\missing_strings($component, $data['lang']);
+    $finder->get_missing_strings();
+    $reports = [
+        'strings_unused' => $finder->get_unused_strings(),
+        'strings_untranslated' => $finder->get_untranslated_strings(),
+    ];
+    foreach ($reports as $name => $identifiers) {
+        if ($identifiers) {
+            echo $OUTPUT->heading(get_string($name, 'local_devassist', count($identifiers)), 4);
+            echo html_writer::alist(array_map('s', $identifiers));
+        }
+    }
+}
 
 echo $OUTPUT->footer();
