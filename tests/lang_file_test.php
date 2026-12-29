@@ -72,6 +72,18 @@ PHP;
         unlink($path);
     }
 
+    public function test_a_changed_value_is_not_saved(): void {
+        $file = new class(self::SOURCE) extends lang_file {
+            public function damage(): void {
+                unset($this->entries['beta']);
+            }
+        };
+        $file->damage();
+        $path = tempnam(sys_get_temp_dir(), 'test');
+        $this->assertFalse($file->save($path));
+        unlink($path);
+    }
+
     public function test_code_between_strings_is_refused(): void {
         $this->expectException(\UnexpectedValueException::class);
         new lang_file("<?php\n\$string['a'] = 'a';\nif (true) {\n}\n\$string['b'] = 'b';\n");

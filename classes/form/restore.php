@@ -100,6 +100,8 @@ class restore extends \moodleform {
         [$type, $source] = self::get_source((object)$data);
         if (!$source) {
             $errors['archives'] = get_string('required');
+        } else if (($named = backup_set::thing(array_keys($source))) && $type && $named !== $type) {
+            $errors['type'] = get_string('restore_wrongtype', 'local_devassist');
         } else if (!$type) {
             $errors['type'] = get_string('restore_unknowntype', 'local_devassist');
         }

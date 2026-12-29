@@ -273,7 +273,7 @@ abstract class backup_base extends backup_restore_base {
             $progress = $this->printprogress ? new zip_progress(count($this->tozipfiles), $this->trace) : null;
             $packer = get_file_packer('application/zip');
             if (!$packer->archive_to_pathname($this->tozipfiles, $full, false, $progress)) {
-                throw new moodle_exception('restore_badzip', 'local_devassist');
+                throw new \moodle_exception('restore_badzip', 'local_devassist');
             }
         } else {
             archive::pack($this->format, $this->tozipfiles, $full);

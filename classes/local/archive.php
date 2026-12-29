@@ -112,14 +112,17 @@ class archive {
      *
      * @param string $format one of the tar formats.
      * @param string $source
-     * @param string $directory
+     * @param string|null $directory null to only read the names.
+     * @return string[] names of the files.
      */
-    public static function unpack(string $format, string $source, string $directory): void {
+    public static function unpack(string $format, string $source, ?string $directory): array {
         $tar = tempnam(sys_get_temp_dir(), 'tar');
         try {
             self::decompress($format, $source, $tar);
             $in = self::open($tar, 'rb');
             $longname = null;
+            $header = '';
+            $names = [];
             while (strlen($header = (string)fread($in, 512)) === 512 && trim($header, "\0") !== '') {
                 $size = octdec(trim(substr($header, 124, 12), " \0"));
                 $type = $header[156];
@@ -133,7 +136,8 @@ class archive {
                 if (preg_match('#(^|/)\.\.(/|$)|^/|^[a-z]:|\\\\#i', $name)) {
                     throw new \RuntimeException("Unsafe path in the archive: $name");
                 }
-                if ($type !== '0' && $type !== "\0") {
+                $names[] = $name;
+                if ($directory === null || ($type !== '0' && $type !== "\0")) {
                     fseek($in, $size + (512 - $size % 512) % 512, SEEK_CUR);
                     continue;
                 }
@@ -150,6 +154,11 @@ class archive {
                 fseek($in, (512 - $size % 512) % 512, SEEK_CUR);
             }
             fclose($in);
+            // An archive which was cut off has no closing block.
+            if (strlen($header) !== 512 || trim($header, "\0") !== '') {
+                throw new \RuntimeException('The archive is not complete.');
+            }
+            return $names;
         } finally {
             @unlink($tar);
         }

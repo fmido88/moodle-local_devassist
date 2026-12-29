@@ -36,7 +36,8 @@ $thing = optional_param('thing', '', PARAM_ALPHAEXT);
 
 if ($download && confirm_sesskey()) {
     $class = "local_devassist\local\backup\backup_{$thing}";
-    $class::download(true);
+    // The server copy stays for the list page and for restoring from it.
+    $class::download(false);
 }
 
 $form = new local_devassist\form\backup(null, null, 'post', '_blank');

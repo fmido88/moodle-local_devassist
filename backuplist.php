@@ -81,6 +81,7 @@ foreach (local_devassist\local\backup_set::find(make_temp_directory('local_devas
 echo $OUTPUT->header();
 
 echo $OUTPUT->heading(get_string('backupfileslist', 'local_devassist'));
+echo $OUTPUT->notification(get_string('backup_temporary', 'local_devassist'), 'info', false);
 
 if (!empty($table->data)) {
     echo html_writer::table($table);

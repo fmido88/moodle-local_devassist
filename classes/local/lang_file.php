@@ -24,6 +24,9 @@ namespace local_devassist\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class lang_file {
+    /** @var array the strings the file must have after saving. */
+    protected array $expected = [];
+
     /** @var string everything before the first string. */
     protected string $header = '';
 
@@ -41,6 +44,8 @@ class lang_file {
      */
     public function __construct(string $content) {
         $content = str_replace(["\r\n", "\r"], "\n", $content);
+        // Taken from the original, so a parsing mistake is caught when saving.
+        $this->expected = self::evaluate($content);
         $tokens = token_get_all($content, TOKEN_PARSE);
         $count = count($tokens);
         $text = fn($token) => is_array($token) ? $token[1] : $token;
@@ -127,6 +132,7 @@ class lang_file {
         if (!preg_match('/^[a-zA-Z][a-zA-Z0-9\.:\/_-]*$/', $key)) {
             throw new \UnexpectedValueException("Invalid string identifier $key");
         }
+        $this->expected[$key] = $value;
         $this->entries[$key] = '$string[' . var_export($key, true) . '] = ' . var_export($value, true) . ';';
     }
 
@@ -161,9 +167,8 @@ class lang_file {
      * @return bool
      */
     public function save(string $path, bool $spaces = false): bool {
-        $content = $this->content($spaces);
-        $expected = self::evaluate($content);
-        return php_writer::write($path, $content, fn($temp) => self::load($temp) == $expected);
+        $expected = $this->expected;
+        return php_writer::write($path, $this->content($spaces), fn($temp) => self::load($temp) == $expected);
     }
 
     /**

@@ -91,6 +91,7 @@ abstract class restore_base extends backup_restore_base {
         }
 
         $format = archive::detect($archive);
+        $this->check_contents($format, $archive);
         $destination = static::get_unzip_location();
         $this->trace("Extracting the $format archive...");
         if ($format === 'zip') {
@@ -105,6 +106,29 @@ abstract class restore_base extends backup_restore_base {
             throw new \moodle_exception('restore_badzip', 'local_devassist');
         }
         @unlink($archive);
+    }
+
+    /**
+     * Database dumps hold private data, they must never be extracted into the code or the files directory.
+     *
+     * @param string|null $format
+     * @param string $archive
+     */
+    protected function check_contents(?string $format, string $archive): void {
+        if ($this instanceof restore_database_tables || $format === null) {
+            return;
+        }
+        if ($format === 'zip') {
+            $zip = new zip_packer();
+            $names = array_column((array)$zip->list_files($archive), 'pathname');
+        } else {
+            $names = archive::unpack($format, $archive, null);
+        }
+        foreach ($names as $name) {
+            if (basename($name) === 'tables.json') {
+                throw new \moodle_exception('restore_wrongtype', 'local_devassist');
+            }
+        }
     }
 
     /**

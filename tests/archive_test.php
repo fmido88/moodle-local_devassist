@@ -75,6 +75,15 @@ final class archive_test extends \basic_testcase {
         archive::unpack('tar.gz', "{$this->root}/bad", "{$this->root}/out");
     }
 
+    public function test_a_cut_off_archive_is_refused(): void {
+        file_put_contents("{$this->root}/in", str_repeat('x', 2000));
+        archive::pack('tar.gz', ['a' => "{$this->root}/in", 'b' => "{$this->root}/in"], "{$this->root}/whole");
+        $tar = gzdecode(file_get_contents("{$this->root}/whole"));
+        file_put_contents("{$this->root}/cut", gzencode(substr($tar, 0, 2560)));
+        $this->expectException(\RuntimeException::class);
+        archive::unpack('tar.gz', "{$this->root}/cut", "{$this->root}/out");
+    }
+
     public function test_parts_are_grouped_and_joined_in_order(): void {
         $names = ['files_100_chunk_0001.zip' => 'def', 'files_100_chunk_0000.zip' => 'abc',
             'plugins_200_chunk_0000.tar.gz' => 'p', 'note.txt' => 'n'];
