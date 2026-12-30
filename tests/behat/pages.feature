@@ -7,7 +7,7 @@ Feature: Developer assistant pages
   Background:
     Given the following config values are set as admin:
       | devtoolsenabled | 1 | local_devassist |
-      | local_devassist_allowcodetools | 1 | core |
+      | local_devassist_allowcodetools | 1 |      |
     And I log in as "admin"
 
   Scenario: Developer pages are closed when the tools are disabled
@@ -18,7 +18,7 @@ Feature: Developer assistant pages
 
   Scenario: Code tools are locked unless config.php allows them
     Given the following config values are set as admin:
-      | local_devassist_allowcodetools | 0 | core |
+      | local_devassist_allowcodetools | 0 |      |
     When I visit "/local/devassist/testcode.php"
     Then I should see "add $CFG->local_devassist_allowcodetools = true; to config.php"
 
