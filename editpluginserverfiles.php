@@ -15,142 +15,147 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * A page for editing plugin server files.
+ * A page for editing the files of an additional plugin.
  *
  * @package    local_devassist
  * @copyright  2025 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use local_devassist\common;
+use local_devassist\local\line_diff;
+use local_devassist\local\plugin_files;
 
 require_once('../../config.php');
+require_once('locallib.php');
 
 require_admin();
 common::check_developer_tools_enabled();
 
-require_once('locallib.php');
-require_once("$CFG->libdir/formslib.php");
+$component = optional_param('component', '', PARAM_COMPONENT);
+$file = optional_param('file', '', PARAM_PATH);
+$action = optional_param('action', '', PARAM_ALPHA);
+$copy = optional_param('copy', '', PARAM_ALPHANUMEXT);
+// The hidden form which saves has its own field, the editor takes over the field named code.
+$code = optional_param($action === 'save' ? 'confirmed' : 'code', null, PARAM_RAW);
+$opened = optional_param('opened', '', PARAM_ALPHANUM);
 
-
-$url = new moodle_url('/local/devassist/editpluginserverfiles.php', []);
+$url = new moodle_url('/local/devassist/editpluginserverfiles.php');
+if ($component !== '') {
+    $url->param('component', $component);
+    if ($file !== '') {
+        $url->param('file', $file);
+    }
+}
 $PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());
-
 $title = get_string('editpluginserverfiles', 'local_devassist');
 $PAGE->set_heading($title);
 $PAGE->set_title($title);
-
 $PAGE->set_pagelayout('admin');
 
-local_devassist\common::check_developer_tools_enabled();
 local_devassist_display_developer_confirmation();
 
-$file   = optional_param('file', null, PARAM_PATH);
-$type   = optional_param('type', null, PARAM_PLUGIN);
-$code   = optional_param('code', null, PARAM_RAW);
-$cancel = optional_param('cancel', false, PARAM_BOOL);
+$files = $component === '' ? null : new plugin_files($component);
+$content = $files && $file !== '' ? $files->read($file) : null;
 
-$component = optional_param('component', null, PARAM_COMPONENT);
-
-if ($component && !$type) {
-    [$type, $plugin] = explode('_', $component, 2);
+if ($content !== null && $action === 'save' && $code !== null) {
+    common::require_post_action();
+    $files->save($file, $code, $opened);
+    redirect($url, get_string('filesaved', 'local_devassist', s($file)), null, \core\notification::SUCCESS);
 }
 
-if ($cancel) {
-    redirect($url);
+$selector = new local_devassist\form\plugin_selector(new moodle_url('/local/devassist/editpluginserverfiles.php'));
+if ($data = $selector->get_data()) {
+    $type = $data->type;
+    redirect(new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $type . '_' . $data->$type]));
 }
 
-if ($file && $code) {
-    local_devassist\common::require_post_action();
-    $temp = make_backup_temp_directory('local_devassist');
-
-    $file = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $file);
-
-    ['filename' => $filename, 'extension' => $ext, 'dirname' => $basedir] = pathinfo($file);
-    str_ireplace($CFG->dirroot, '', $basedir);
-
-    $backupdir = strpos($basedir, DIRECTORY_SEPARATOR) === 0 ? $temp . DIRECTORY_SEPARATOR . $basedir : $temp . $basedir;
-    check_dir_exists($backupdir);
-
-    if (strpos($file, $CFG->dirroot) !== 0) {
-        if (strpos($file, DIRECTORY_SEPARATOR) === 0) {
-            $file = $CFG->dirroot . $file;
-        } else {
-            $file = $CFG->dirroot . DIRECTORY_SEPARATOR . $file;
-        }
-    }
-
-    $backupfilename = $backupdir . DIRECTORY_SEPARATOR . $filename . '.backup_' . time() . '.' . $ext;
-    $oldcontent     = file_get_contents($file);
-    // Save backup.
-    file_put_contents($backupfilename, $oldcontent);
-
-    // Save new content.
-    file_put_contents($file, $code);
-
-    redirect($url, get_string('fileupdated', 'local_devassist', ['file' => $file, 'backup' => $backupfilename]));
-}
-
-$mform = new MoodleQuickForm('editpluginsfiles', 'post', $url, '', ['class' => 'full-width-labels']);
-
-common::add_plugins_selection_options($mform, $type);
-$submit = 'select';
-
-if ($type) {
-    $mform->setConstant('type', $type);
-    $mform->hardFreeze('type');
-
-    if (empty($plugin)) {
-        $plugin = required_param($type, PARAM_PLUGIN);
-    }
-
-    $mform->setConstant($type, $plugin);
-    $mform->hardFreeze($type);
-
-    $component = "{$type}_{$plugin}";
-    $mform->addElement('hidden', 'component', $component);
-
-    if (!$file) {
-        $pman = \core_plugin_manager::instance();
-        $info = $pman->get_plugin_info($component);
-
-        local_devassist_list_dir_files($info->rootdir, $options);
-
-        $options = array_combine($options, $options);
-        $mform->addElement('select', 'file', get_string('file'), $options);
-    }
-}
-
-if ($file) {
-    $mform->addElement('text', 'file_name', get_string('file'));
-    $mform->setType('file_name', PARAM_TEXT);
-    $mform->setConstant('file_name', $file);
-    $mform->hardFreeze('file_name');
-
-    $mform->addElement('hidden', 'file');
-    $mform->setType('file', PARAM_TEXT);
-    $mform->setConstant('file', $file);
-
-    $mform->addElement('textarea', 'code', 'Code');
-    $mform->setDefault('code', file_get_contents("{$CFG->dirroot}{$file}"));
-    $submit = 'savechanges';
-
-    $langtype = pathinfo($file, PATHINFO_EXTENSION);
-    if ($langtype === 'php') {
-        $langtype = 'filephp';
-    }
-    $PAGE->requires->js_call_amd('local_devassist/editor', 'init', [$langtype]);
-}
-
-$mform->addElement('hidden', 'sesskey', sesskey());
-
-$mform->addElement('submit', $submit, get_string($submit));
-$mform->addElement('cancel');
+// The form which sends the content of the editor, to be compared or saved.
+$form = function (string $action, string $code, string $hash, string $button, string $class) use ($url): string {
+    $html = html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+    $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => $action]);
+    $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'opened', 'value' => $hash]);
+    // The first line break after the opening tag is dropped by browsers, so give them one to drop.
+    $html .= html_writer::tag('textarea', "\n" . s($code), [
+        'name' => $action === 'save' ? 'confirmed' : 'code',
+        'rows' => 25,
+        'class' => 'form-control mb-2 ' . ($action === 'save' ? 'd-none' : ''),
+        'style' => 'font-family: monospace; direction: ltr;',
+    ]);
+    $html .= html_writer::empty_tag('input', ['type' => 'submit', 'value' => $button, 'class' => "btn $class"]);
+    return html_writer::tag('form', $html, ['method' => 'post', 'action' => $url->out(false), 'class' => 'mb-3']);
+};
 
 echo $OUTPUT->header();
-
+echo $OUTPUT->heading($title);
 local_devassist_add_warning_message(true);
 
-$mform->display();
+if (!$files) {
+    $selector->display();
+    echo $OUTPUT->footer();
+    die;
+}
+
+echo $OUTPUT->heading($component, 3);
+echo html_writer::link(new moodle_url('/local/devassist/editpluginserverfiles.php'),
+    get_string('otherplugin', 'local_devassist'), ['class' => 'd-block mb-2']);
+$options = array_combine($files->files(), $files->files());
+$select = new single_select(new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $component]),
+    'file', $options, $file);
+$select->set_label(get_string('file'));
+echo $OUTPUT->render($select);
+
+if ($content === null) {
+    echo $OUTPUT->footer();
+    die;
+}
+
+$hash = sha1($content);
+if ($action === 'restore') {
+    require_sesskey();
+    $code = $files->read_copy($file, $copy);
+}
+
+if (($action === 'preview' || $action === 'restore') && $code !== null) {
+    require_sesskey();
+    $new = $files->match_line_ends($file, $code);
+    $error = plugin_files::syntax_error($file, $new);
+    echo $OUTPUT->heading(get_string('changes', 'local_devassist'), 4);
+    if ($new === $content) {
+        echo $OUTPUT->notification(get_string('nochanges', 'local_devassist'), 'info');
+    } else {
+        echo line_diff::render($content, $new);
+        if ($error !== null) {
+            echo $OUTPUT->notification(get_string('syntaxerror', 'local_devassist', s($error)), 'error');
+        } else {
+            if (str_starts_with($file, 'amd/src/')) {
+                echo $OUTPUT->notification(get_string('buildnotupdated', 'local_devassist'), 'warning');
+            }
+            echo $form('save', $new, $hash, get_string('savechanges'), 'btn-danger');
+        }
+    }
+    echo $OUTPUT->heading(get_string('keepediting', 'local_devassist'), 4);
+    $content = $new;
+}
+
+echo $form('preview', $content, $hash, get_string('showchanges', 'local_devassist'), 'btn-primary');
+
+$modes = ['php' => 'filephp', 'js' => 'js', 'mustache' => 'mustache', 'html' => 'html', 'xml' => 'xml', 'svg' => 'xml',
+    'css' => 'css', 'scss' => 'scss'];
+$extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+if (isset($modes[$extension])) {
+    $PAGE->requires->js_call_amd('local_devassist/editor', 'init', [$modes[$extension]]);
+}
+
+if ($copies = $files->copies($file)) {
+    echo $OUTPUT->heading(get_string('earliercopies', 'local_devassist'), 4);
+    $items = [];
+    foreach ($copies as $id => $time) {
+        $link = new moodle_url($url, ['action' => 'restore', 'copy' => $id, 'sesskey' => sesskey()]);
+        $items[] = userdate($time) . ' ' . html_writer::link($link, get_string('comparerestore', 'local_devassist'));
+    }
+    echo html_writer::alist($items);
+}
 
 echo $OUTPUT->footer();
