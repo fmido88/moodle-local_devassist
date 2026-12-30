@@ -45,10 +45,25 @@ $string['about_tables'] = 'Database tables';
 $string['about_tasks'] = 'Scheduled tasks';
 $string['about_versiondb'] = 'Installed version';
 $string['about_versiondisk'] = 'Version of the code';
+$string['add_cache'] = 'Cache';
+$string['add_callback'] = 'lib.php callback';
+$string['add_event'] = 'Event';
+$string['add_hook'] = 'Hook callback';
+$string['add_message'] = 'Message';
+$string['add_observer'] = 'Event observer';
+$string['add_payment'] = 'Payment provider';
+$string['add_privacy'] = 'Privacy provider';
+$string['add_route'] = 'Routed page';
+$string['add_task'] = 'Scheduled task';
+$string['add_upgradestep'] = 'Upgrade step';
+$string['add_webservice'] = 'Web service';
+$string['addentry'] = 'Add an entry';
 $string['addmore'] = 'Add more';
+$string['addpart'] = 'Add to a plugin';
 $string['advancebackup'] = 'Advanced backup options';
 
 
+$string['alreadythere'] = '{$a} is already there, nothing was changed.';
 $string['backup_confirm'] = 'Your are about to create backup for the selected type of backup and download it as a zip file, this will take some time and get downloaded automatically after it.';
 $string['backup_database_tables'] = 'Backup database records';
 $string['backup_file_warning'] = 'WARNING! This action will change the content of the file {$a} Make sure you have a backup from it';
@@ -79,6 +94,7 @@ $string['buildnotupdated'] = 'This changes the JavaScript source only. Run grunt
 $string['bulkresetcourses'] = 'Bulk reset courses';
 
 
+$string['bumpversion'] = 'Also raise the version number in version.php';
 $string['cannot_write_file'] = 'Error while try to write the lang file';
 $string['cap_edit'] = 'Edit capabilities on access.php file';
 $string['cap_edit_component'] = 'Edit capabilities for component ({$a})';
@@ -88,6 +104,7 @@ $string['capname'] = 'Capability name';
 $string['capno'] = 'Capability {$a}';
 $string['captype'] = 'Capability type';
 $string['changes'] = 'Changes';
+$string['changessaved'] = 'Saved. Copies of the replaced files were kept.';
 $string['check_build'] = 'JavaScript source without a built file';
 $string['check_capstring'] = 'Capability without a name string';
 $string['check_component'] = 'version.php names another component';
@@ -109,6 +126,7 @@ $string['comparerestore'] = 'Compare and restore';
 $string['contextlevel'] = 'Context Level';
 
 
+$string['dbfiles'] = 'Edit the db files';
 $string['def_copyright'] = 'Default copyright for new files';
 $string['def_copyright_desc'] = 'If you left it empty the name of the editing user and email will be put by default.';
 $string['def_license'] = 'Default license for new file';
@@ -142,6 +160,18 @@ $string['enabledevtools_error'] = 'Access to this page is denied untill develope
 $string['evaluatephpcode'] = 'Evaluate a php code';
 
 
+$string['field_callback'] = 'Callback';
+$string['field_name_cache'] = 'Cache name';
+$string['field_name_callback'] = 'Fragment name, for output_fragment only';
+$string['field_name_event'] = 'Class name';
+$string['field_name_hook'] = 'Method name';
+$string['field_name_message'] = 'Message name';
+$string['field_name_observer'] = 'Method name';
+$string['field_name_route'] = 'Class name';
+$string['field_name_task'] = 'Class name';
+$string['field_name_webservice'] = 'Class name';
+$string['field_target_hook'] = 'Hook class';
+$string['field_target_observer'] = 'Event class';
 $string['file_edit_error'] = 'Error while try to edit the file';
 $string['file_edit_success'] = 'File edited successfully';
 $string['filechanged'] = 'The file changed after you opened it, so nothing was saved. Open it again.';
@@ -166,7 +196,15 @@ $string['ignoredtables_help'] = 'Database tables to be ignored in the backup pro
 $string['instruction'] = 'Instructions';
 
 
+$string['invalidname'] = 'Use lower case letters, digits and underscores, starting with a letter.';
 $string['keepediting'] = 'Keep editing';
+$string['kind_caches'] = 'caches';
+$string['kind_functions'] = 'web service functions';
+$string['kind_hooks'] = 'hook callbacks';
+$string['kind_messages'] = 'messages';
+$string['kind_observers'] = 'event observers';
+$string['kind_services'] = 'web services';
+$string['kind_tasks'] = 'scheduled tasks';
 $string['lang_file_skipped'] = 'Not changed, it has code between its strings or cannot be read: {$a}';
 $string['lang_sorter'] = 'Language strings sorter';
 $string['language'] = 'Language';
@@ -213,6 +251,13 @@ $string['multisite_status_installation'] = 'Single installation config';
 $string['no_missing_strings'] = 'No missing strings for component ({$a})';
 $string['nobackupfiles'] = 'No backed up files found';
 $string['nochanges'] = 'Nothing is different from the file.';
+$string['noentries'] = 'No entries yet.';
+$string['noevent'] = 'This is not an event class of this site.';
+$string['nohook'] = 'This is not a hook class of this site.';
+$string['noreturn'] = 'db/upgrade.php has no "return true;" to put the step before.';
+$string['notoneclass'] = '{$a} does not end with a single class, add the method in the file editor.';
+$string['notplainarray'] = '{$a} in this file is not one array written out in full, so change it in the file editor.';
+$string['noversion'] = 'No version number was found in version.php.';
 $string['numberofchunks'] = 'Number of parts';
 
 
@@ -260,6 +305,7 @@ $string['restorefromzipfile'] = 'Restore from zip file';
 $string['riskbitunmask'] = 'Risks';
 
 
+$string['savedupgrade'] = 'Saved, with a new version number. Upgrade the site from the upgrade page.';
 $string['search_missing_strings'] = 'Select component to look for missing strings';
 $string['section_code'] = 'Write and run code';
 $string['section_connected'] = 'Tools of Moodle and other plugins';

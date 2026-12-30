@@ -132,6 +132,52 @@ class plugin_files {
     }
 
     /**
+     * Whether an editable file of this name is in the plugin.
+     *
+     * @param string $file
+     * @return bool
+     */
+    public function exists(string $file): bool {
+        return in_array($file, $this->files(), true);
+    }
+
+    /**
+     * Write a new php file of the plugin. Only the places where Moodle looks for code are accepted,
+     * and a file which is already there is never replaced.
+     *
+     * @param string $file relative path.
+     * @param string $content
+     */
+    public function create(string $file, string $content): void {
+        $allowed = '#^(lib\.php|db/[a-z]+\.php|lang/en/[a-z0-9_]+\.php|classes(/[a-z][a-z0-9_]*)+\.php)$#';
+        $path = "{$this->root}/$file";
+        if (!preg_match($allowed, $file) || file_exists($path) || is_link($path)) {
+            throw new moodle_exception('filenoteditable', 'local_devassist');
+        }
+        if (($error = self::syntax_error($file, $content)) !== null) {
+            throw new moodle_exception('syntaxerror', 'local_devassist', '', $error);
+        }
+
+        // The nearest directory which is already there must be inside the plugin.
+        $parent = dirname($path);
+        while (!file_exists($parent)) {
+            $parent = dirname($parent);
+        }
+        $real = str_replace('\\', '/', (string)realpath($parent));
+        if ($real !== $this->root && !str_starts_with($real, $this->root . '/')) {
+            throw new moodle_exception('filenoteditable', 'local_devassist');
+        }
+        check_dir_exists(dirname($path));
+
+        $handle = @fopen($path, 'x');
+        if (!$handle || fwrite($handle, $content) !== strlen($content)) {
+            throw new moodle_exception('filenotwritten', 'local_devassist');
+        }
+        fclose($handle);
+        $this->list = null;
+    }
+
+    /**
      * Content of an editable file.
      *
      * @param string $file

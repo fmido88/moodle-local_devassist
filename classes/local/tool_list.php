@@ -61,6 +61,8 @@ class tool_list {
             ],
             'section_code' => [
                 self::own('editpluginserverfiles', 'editpluginserverfiles.php', $locked),
+                self::own('addpart', 'addpart.php', $locked),
+                self::own('dbfiles', 'dbfiles.php', $locked),
                 self::own('cap_edit_page', 'cap_edit.php', $locked),
                 self::own('lang_sorter', 'lang_sorter.php', $locked),
                 self::own('evaluatephpcode', 'testcode.php', $locked),

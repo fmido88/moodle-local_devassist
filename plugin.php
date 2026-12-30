@@ -66,6 +66,8 @@ $tools = [
 ];
 if ($additional && common::code_tools_allowed()) {
     $tools['editpluginserverfiles'] = new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $component]);
+    $tools['addpart'] = new moodle_url('/local/devassist/addpart.php', ['component' => $component]);
+    $tools['dbfiles'] = new moodle_url('/local/devassist/dbfiles.php', ['component' => $component]);
     $tools['cap_edit'] = new moodle_url('/local/devassist/cap_edit.php', ['component' => $component]);
 }
 $tools['purgecachespage'] = new moodle_url('/admin/purgecaches.php');
