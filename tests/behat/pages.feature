@@ -20,7 +20,7 @@ Feature: Developer assistant pages
     Given the following config values are set as admin:
       | local_devassist_allowcodetools | 0 | core |
     When I visit "/local/devassist/testcode.php"
-    Then I should see "Tools which run or write code are locked"
+    Then I should see "add $CFG->local_devassist_allowcodetools = true; to config.php"
 
   Scenario: The backup page warns about maintenance mode
     When I visit "/local/devassist/backup.php"

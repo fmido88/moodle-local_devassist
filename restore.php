@@ -30,6 +30,10 @@ require_once("{$CFG->libdir}/adminlib.php");
 
 admin_externalpage_setup('local_devassist_restore');
 require_admin();
+// A restore overwrites data or code, config.php has to allow it.
+if (!local_devassist\common::code_tools_allowed()) {
+    throw new moodle_exception('codetoolslocked', 'local_devassist');
+}
 
 $form = new local_devassist\form\restore();
 
@@ -39,10 +43,6 @@ if ($form->is_cancelled()) {
     redirect($url);
 } else if ($data = $form->get_data()) {
     [$type, $source] = local_devassist\form\restore::get_source($data);
-    // These two write code files.
-    if ($type !== 'database_tables' && !local_devassist\common::code_tools_allowed()) {
-        throw new moodle_exception('codetoolslocked', 'local_devassist');
-    }
     $restorer = restore_base::get_instance($type);
     $restorer->set_source($source);
     echo $OUTPUT->header();

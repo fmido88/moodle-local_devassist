@@ -27,6 +27,10 @@ define('NO_OUTPUT_BUFFER', true);
 require_once('../../config.php');
 
 require_login(null, false);
+// A reset deletes course data, config.php has to allow it.
+if (!local_devassist\common::code_tools_allowed()) {
+    throw new moodle_exception('codetoolslocked', 'local_devassist');
+}
 
 $url = new moodle_url('/local/devassist/resetcourses.php', []);
 $PAGE->set_url($url);
