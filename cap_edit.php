@@ -25,7 +25,7 @@
 require_once('../../config.php');
 
 require_admin();
-local_devassist\common::check_developer_tools_enabled();
+local_devassist\common::require_code_tools();
 
 $component = optional_param('component', '', PARAM_COMPONENT);
 $action = optional_param('action', '', PARAM_ALPHA);

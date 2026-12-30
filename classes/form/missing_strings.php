@@ -174,6 +174,9 @@ class missing_strings extends \moodleform {
             return false;
         }
 
+        // Searching is open, writing the language file is not.
+        common::require_code_tools();
+
         $fullcomponent = $this->fullcomponent;
 
         $pluginman = core_plugin_manager::instance();

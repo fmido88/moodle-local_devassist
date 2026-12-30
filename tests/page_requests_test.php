@@ -34,7 +34,7 @@ final class page_requests_test extends \basic_testcase {
     public static function page_provider(): array {
         return [
             ['testcode.php', 'eval($code)'],
-            ['editpluginserverfiles.php', 'file_put_contents('],
+            ['editpluginserverfiles.php', '->save('],
             ['multisite.php', 'local_devassist_create_site_config('],
             ['multisite.php', 'local_devassist_delete_site_config('],
             ['multisite.php', 'local_devassist_save_site_config('],
@@ -55,6 +55,6 @@ final class page_requests_test extends \basic_testcase {
         $position = strpos($source, $change);
         $this->assertNotFalse($position);
         $this->assertStringContainsString('common::require_post_action();', substr($source, 0, $position));
-        $this->assertStringContainsString('common::check_developer_tools_enabled();', substr($source, 0, $position));
+        $this->assertStringContainsString('common::require_code_tools();', substr($source, 0, $position));
     }
 }

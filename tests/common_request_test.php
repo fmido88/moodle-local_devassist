@@ -32,6 +32,8 @@ final class common_request_test extends \advanced_testcase {
         $this->setAdminUser();
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_POST['sesskey'] = sesskey();
+        global $CFG;
+        $CFG->config_php_settings['local_devassist_allowcodetools'] = true;
     }
 
     protected function tearDown(): void {
@@ -59,6 +61,8 @@ final class common_request_test extends \advanced_testcase {
     public function test_a_normal_user_is_refused(): void {
         $this->setUser($this->getDataGenerator()->create_user());
         $_POST['sesskey'] = sesskey();
+        global $CFG;
+        $CFG->config_php_settings['local_devassist_allowcodetools'] = true;
         $this->expectException(\required_capability_exception::class);
         common::require_post_action();
     }

@@ -7,6 +7,7 @@ Feature: Developer assistant pages
   Background:
     Given the following config values are set as admin:
       | devtoolsenabled | 1 | local_devassist |
+      | local_devassist_allowcodetools | 1 | core |
     And I log in as "admin"
 
   Scenario: Developer pages are closed when the tools are disabled
@@ -14,6 +15,12 @@ Feature: Developer assistant pages
       | devtoolsenabled | 0 | local_devassist |
     When I visit "/local/devassist/cap_edit.php"
     Then I should see "Access to this page is denied"
+
+  Scenario: Code tools are locked unless config.php allows them
+    Given the following config values are set as admin:
+      | local_devassist_allowcodetools | 0 | core |
+    When I visit "/local/devassist/testcode.php"
+    Then I should see "Tools which run or write code are locked"
 
   Scenario: The backup page warns about maintenance mode
     When I visit "/local/devassist/backup.php"
@@ -37,6 +44,11 @@ Feature: Developer assistant pages
     And I set the field "local" to "devassist"
     And I press "Submit"
     Then "//h3[normalize-space(.)='local_devassist']" "xpath_element" should exist
+
+  Scenario: See one plugin at a glance
+    When I visit "/local/devassist/plugin.php?component=local_devassist"
+    Then I should see "English strings"
+    And I should see "Download a release ZIP"
 
   Scenario: Open the missing strings report
     When I visit "/local/devassist/missing_strings.php?fullcomponent=local_devassist&lang=en"

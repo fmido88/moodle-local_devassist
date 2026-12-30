@@ -58,13 +58,12 @@ if ($hassiteconfig) {
     $ADMIN->add('local_devassist_pages', $restore);
 
     if (local_devassist\common::check_developer_tools_enabled(false)) {
-        // Multi-site config manager.
-        $multisite = new admin_externalpage(
-            'local_devassist_multisite',
-            get_string('multisite_manager', 'local_devassist'),
-            new moodle_url('/local/devassist/multisite.php')
-        );
-        $ADMIN->add('local_devassist_pages', $multisite);
+        // One page about one plugin.
+        $ADMIN->add('local_devassist_pages', new admin_externalpage(
+            'local_devassist_plugin',
+            get_string('plugin_page', 'local_devassist'),
+            new moodle_url('/local/devassist/plugin.php')
+        ));
 
         // Check a plugin before a release.
         $ADMIN->add('local_devassist_pages', new admin_externalpage(
@@ -72,14 +71,6 @@ if ($hassiteconfig) {
             get_string('release_check', 'local_devassist'),
             new moodle_url('/local/devassist/release_check.php')
         ));
-
-        // Lang string sorter.
-        $langsorter = new admin_externalpage(
-            'local_devassest_lang_sorter',
-            get_string('lang_sorter', 'local_devassist'),
-            new moodle_url('/local/devassist/lang_sorter.php')
-        );
-        $ADMIN->add('local_devassist_pages', $langsorter);
 
         // Search for missing lang string and local translations.
         $missinglang = new admin_externalpage(
@@ -89,29 +80,48 @@ if ($hassiteconfig) {
         );
         $ADMIN->add('local_devassist_pages', $missinglang);
 
-        // Edit capabilities in access.php files.
-        $capedit = new admin_externalpage(
-            'local_devassist_cap_edit',
-            get_string('cap_edit_page', 'local_devassist'),
-            new moodle_url('/local/devassist/cap_edit.php')
-        );
-        $ADMIN->add('local_devassist_pages', $capedit);
+        // These run code or write files, config.php has to allow them.
+        if (local_devassist\common::code_tools_allowed()) {
+            // Multi-site config manager.
+            $multisite = new admin_externalpage(
+                'local_devassist_multisite',
+                get_string('multisite_manager', 'local_devassist'),
+                new moodle_url('/local/devassist/multisite.php')
+            );
+            $ADMIN->add('local_devassist_pages', $multisite);
 
-        // Evaluate PHP code.
-        $testcode = new admin_externalpage(
-            'local_devassist_test_code',
-            get_string('evaluatephpcode', 'local_devassist'),
-            new moodle_url('/local/devassist/testcode.php')
-        );
-        $ADMIN->add('local_devassist_pages', $testcode);
+            // Lang string sorter.
+            $langsorter = new admin_externalpage(
+                'local_devassest_lang_sorter',
+                get_string('lang_sorter', 'local_devassist'),
+                new moodle_url('/local/devassist/lang_sorter.php')
+            );
+            $ADMIN->add('local_devassist_pages', $langsorter);
 
-        // Edit plugins server files.
-        $editpluginserverfiles = new admin_externalpage(
-            'local_devassist_edit_plugin_server_files',
-            get_string('editpluginserverfiles', 'local_devassist'),
-            new moodle_url('/local/devassist/editpluginserverfiles.php')
-        );
-        $ADMIN->add('local_devassist_pages', $editpluginserverfiles);
+            // Edit capabilities in access.php files.
+            $capedit = new admin_externalpage(
+                'local_devassist_cap_edit',
+                get_string('cap_edit_page', 'local_devassist'),
+                new moodle_url('/local/devassist/cap_edit.php')
+            );
+            $ADMIN->add('local_devassist_pages', $capedit);
+
+            // Evaluate PHP code.
+            $testcode = new admin_externalpage(
+                'local_devassist_test_code',
+                get_string('evaluatephpcode', 'local_devassist'),
+                new moodle_url('/local/devassist/testcode.php')
+            );
+            $ADMIN->add('local_devassist_pages', $testcode);
+
+            // Edit plugins server files.
+            $editpluginserverfiles = new admin_externalpage(
+                'local_devassist_edit_plugin_server_files',
+                get_string('editpluginserverfiles', 'local_devassist'),
+                new moodle_url('/local/devassist/editpluginserverfiles.php')
+            );
+            $ADMIN->add('local_devassist_pages', $editpluginserverfiles);
+        }
     }
 
     // Adding general settings.

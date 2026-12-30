@@ -27,7 +27,7 @@ require_once('locallib.php');
 
 require_admin();
 
-local_devassist\common::check_developer_tools_enabled();
+local_devassist\common::require_code_tools();
 
 $url = new moodle_url('/local/devassist/testcode.php', []);
 $PAGE->set_url($url);

@@ -30,7 +30,7 @@ require_once('../../config.php');
 require_once('locallib.php');
 
 require_admin();
-common::check_developer_tools_enabled();
+common::require_code_tools();
 
 $component = optional_param('component', '', PARAM_COMPONENT);
 $file = optional_param('file', '', PARAM_PATH);

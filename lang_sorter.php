@@ -26,7 +26,7 @@ require('../../config.php');
 
 require_admin();
 
-local_devassist\common::check_developer_tools_enabled();
+local_devassist\common::require_code_tools();
 
 $url = new moodle_url('/local/devassist/lang_sorter.php', []);
 $PAGE->set_url($url);

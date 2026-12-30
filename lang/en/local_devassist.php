@@ -26,6 +26,25 @@
 defined('MOODLE_INTERNAL') || die();
 
 
+$string['about_callbacks'] = 'Hook callbacks';
+$string['about_capabilities'] = 'Capabilities';
+$string['about_dependencies'] = 'Depends on';
+$string['about_errors'] = 'Latest lines of the error log about this plugin';
+$string['about_events'] = 'Events';
+$string['about_fields'] = 'Fields';
+$string['about_functions'] = 'Web service functions';
+$string['about_hooks'] = 'Hooks it defines';
+$string['about_missingtable'] = 'Not in the database';
+$string['about_noerrors'] = 'No line of the latest part of the log names it.';
+$string['about_nolog'] = 'PHP has no error log file which this site can read.';
+$string['about_path'] = 'Folder';
+$string['about_records'] = 'Records';
+$string['about_release'] = 'Release';
+$string['about_strings'] = 'English strings';
+$string['about_tables'] = 'Database tables';
+$string['about_tasks'] = 'Scheduled tasks';
+$string['about_versiondb'] = 'Installed version';
+$string['about_versiondisk'] = 'Version of the code';
 $string['addmore'] = 'Add more';
 $string['advancebackup'] = 'Advanced backup options';
 
@@ -69,10 +88,15 @@ $string['capno'] = 'Capability {$a}';
 $string['captype'] = 'Capability type';
 $string['changes'] = 'Changes';
 $string['check_build'] = 'JavaScript source without a built file';
+$string['check_capstring'] = 'Capability without a name string';
 $string['check_component'] = 'version.php names another component';
+$string['check_database'] = 'Database differs from db/install.xml';
 $string['check_debug'] = 'Possible debugging leftover';
 $string['check_passed'] = 'Nothing was found.';
 $string['check_privacy'] = 'No privacy provider';
+$string['check_savepoint'] = 'Upgrade step without its savepoint';
+$string['check_savepointfuture'] = 'Savepoint newer than version.php';
+$string['check_stale'] = 'JavaScript source changed since it was built';
 $string['check_string'] = 'Missing language string';
 $string['check_thirdparty'] = 'Listed in thirdpartylibs.xml but missing';
 $string['check_version'] = 'Not set in version.php';
@@ -194,6 +218,7 @@ $string['othercomponentmissingstring'] = 'The string identifier \'{$a->identifie
 
 $string['otherplugin'] = 'Choose another plugin';
 $string['plugin_backup_confirm'] = 'Your are about to create backup of all additional plugins and download it as a zip file, this will take some time and downloaded automatically after it.';
+$string['plugin_page'] = 'One plugin at a glance';
 $string['plugin_type'] = 'Plugin type';
 $string['pluginname'] = 'Developer  Assist';
 $string['plugins_backup'] = 'Plugins backup';
@@ -203,6 +228,7 @@ $string['privacy:metadata'] = 'The Developer assist plugin does not store any pe
 
 $string['read'] = 'Capability Read';
 $string['release_check'] = 'Plugin release check';
+$string['release_zip'] = 'Download a release ZIP';
 $string['resetcourses'] = 'Reset courses';
 $string['restcoursesqueued'] = 'The course reset has been queued and will run in the background.';
 $string['restore'] = 'Restore';

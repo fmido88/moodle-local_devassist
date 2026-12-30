@@ -23,6 +23,16 @@ Developer Assistance provides several tools helping developers
     * Execute a php code from browser interface.
     * Edit plugins files from browser interface.
 
+## Code tools are locked until config.php allows them ##
+
+The pages which run code or write code and configuration files (evaluate PHP, edit plugin files, capabilities,
+language strings, multi-site, and restoring files or plugins) need this line in config.php. Add it on development
+sites only, above the line which includes lib/setup.php:
+
+    $CFG->local_devassist_allowcodetools = true;
+
+A setting in the database does not count, so nobody can switch these tools on from a browser.
+
 ## Installing via uploaded ZIP file ##
 
 1. Log in to your Moodle site as an admin and go to _Site administration >

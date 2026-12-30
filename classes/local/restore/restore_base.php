@@ -220,7 +220,14 @@ abstract class restore_base extends backup_restore_base {
         parent::finished();
         purge_caches();
 
-        // This probably not work automatically but will display a redirection notice.
-        redirect(new \moodle_url('/admin/index.php'));
+        global $OUTPUT;
+        $url = new \moodle_url('/admin/index.php');
+        // The page has usually printed the progress already, a redirect is an error after that.
+        if (!$OUTPUT->has_started()) {
+            redirect($url);
+        }
+        echo $OUTPUT->continue_button($url);
+        echo $OUTPUT->footer();
+        die;
     }
 }

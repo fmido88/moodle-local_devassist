@@ -61,7 +61,48 @@ class release_check {
         foreach ($this->files($this->root, $thirdparty) as $file) {
             $this->check_file($file);
         }
+        $this->check_savepoints();
         return $this->problems;
+    }
+
+    /**
+     * Upgrade steps must have their savepoint, not newer than the version of the plugin.
+     */
+    protected function check_savepoints(): void {
+        $upgrade = "{$this->root}/db/upgrade.php";
+        $version = "{$this->root}/version.php";
+        if (!is_file($upgrade) || !is_file($version)
+                || !preg_match('/\$plugin->version\s*=\s*([\d.]+)/', php_strip_whitespace($version), $current)) {
+            return;
+        }
+        $code = php_strip_whitespace($upgrade);
+        preg_match_all('/\$oldversion\s*<\s*(\d{10}(?:\.\d+)?)/', $code, $steps);
+        preg_match_all('/upgrade_\w+_savepoint\s*\(\s*true\s*,\s*(\d{10}(?:\.\d+)?)/', $code, $savepoints);
+        foreach (array_diff($steps[1], $savepoints[1]) as $step) {
+            $this->add('check_savepoint', $step);
+        }
+        foreach ($savepoints[1] as $savepoint) {
+            if ((float)$savepoint > (float)$current[1]) {
+                $this->add('check_savepointfuture', $savepoint);
+            }
+        }
+    }
+
+    /**
+     * Whether the built file was made from the source as it is now, as far as its source map tells.
+     *
+     * @param string $source path of the source file.
+     * @param string $build path of the built file.
+     * @return bool false only when the map holds another source.
+     */
+    protected function build_is_current(string $source, string $build): bool {
+        $map = is_file("$build.map") ? json_decode(file_get_contents("$build.map"), true) : null;
+        $built = $map['sourcesContent'][0] ?? null;
+        if (!is_string($built)) {
+            return true;
+        }
+        $normal = fn(string $text) => rtrim(str_replace("\r\n", "\n", $text));
+        return $normal($built) === $normal(file_get_contents($source));
     }
 
     /**
@@ -140,6 +181,8 @@ class release_check {
             $build = 'amd/build/' . substr($file, 8, -3) . '.min.js';
             if (!is_file("{$this->root}/$build")) {
                 $this->add('check_build', $file);
+            } else if (!$this->build_is_current("{$this->root}/$file", "{$this->root}/$build")) {
+                $this->add('check_stale', $file);
             }
             if (preg_match('/\bconsole\.log\(|\bdebugger\b/', file_get_contents("{$this->root}/$file"))) {
                 $this->add('check_debug', $file);

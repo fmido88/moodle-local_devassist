@@ -55,4 +55,35 @@ final class release_check_test extends \basic_testcase {
             unlink("$root/$path");
         }
     }
+
+    public function test_upgrade_steps_and_old_builds_are_found(): void {
+        $root = sys_get_temp_dir() . '/devassist_' . uniqid();
+        $files = [
+            'version.php' => "<?php\n\$plugin->component = 'local_demo';\n\$plugin->version = 2026010200;\n"
+                . "\$plugin->requires = 1;\n\$plugin->supported = [1, 1];\n\$plugin->maturity = 1;\n\$plugin->release = '1';\n",
+            'classes/privacy/provider.php' => '<?php',
+            'db/upgrade.php' => "<?php\nif (\$oldversion < 2026010100) {\n}\nif (\$oldversion < 2026010300) {\n"
+                . "    upgrade_plugin_savepoint(true, 2026010300, 'local', 'demo');\n}\n",
+            'amd/src/old.js' => "new\n",
+            'amd/build/old.min.js' => 'x',
+            'amd/build/old.min.js.map' => json_encode(['sourcesContent' => ["old\n"]]),
+            'amd/src/same.js' => "same\r\n",
+            'amd/build/same.min.js' => 'x',
+            'amd/build/same.min.js.map' => json_encode(['sourcesContent' => ["same\n"]]),
+        ];
+        foreach ($files as $path => $content) {
+            @mkdir(dirname("$root/$path"), 0777, true);
+            file_put_contents("$root/$path", $content);
+        }
+
+        $this->assertEqualsCanonicalizing([
+            ['check_stale', 'amd/src/old.js'],
+            ['check_savepoint', '2026010100'],
+            ['check_savepointfuture', '2026010300'],
+        ], (new release_check('local_demo', $root))->run());
+
+        foreach (array_keys($files) as $path) {
+            unlink("$root/$path");
+        }
+    }
 }

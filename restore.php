@@ -39,6 +39,10 @@ if ($form->is_cancelled()) {
     redirect($url);
 } else if ($data = $form->get_data()) {
     [$type, $source] = local_devassist\form\restore::get_source($data);
+    // These two write code files.
+    if ($type !== 'database_tables' && !local_devassist\common::code_tools_allowed()) {
+        throw new moodle_exception('codetoolslocked', 'local_devassist');
+    }
     $restorer = restore_base::get_instance($type);
     $restorer->set_source($source);
     echo $OUTPUT->header();

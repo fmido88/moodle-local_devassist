@@ -139,6 +139,34 @@ class common {
         return $enabled;
     }
     /**
+     * Whether this site allows the tools which run code or write code and configuration files.
+     * Only config.php can allow them, so a browser cannot switch them on.
+     *
+     * @return bool
+     */
+    public static function code_tools_allowed(): bool {
+        global $CFG;
+        if (!empty($CFG->config_php_settings['local_devassist_allowcodetools'])) {
+            return true;
+        }
+        // A Behat site loses unknown lines of config.php, there the setting of the site is used.
+        return defined('BEHAT_SITE_RUNNING') && !empty($CFG->local_devassist_allowcodetools);
+    }
+
+    /**
+     * Stop unless developer tools are switched on and config.php allows the code tools.
+     *
+     * @return void
+     */
+    public static function require_code_tools(): void {
+        self::check_developer_tools_enabled();
+        if (!self::code_tools_allowed()) {
+            $url = new \moodle_url('/admin/settings.php', ['section' => 'local_devassist_settings']);
+            redirect($url, get_string('codetoolslocked', 'local_devassist'), null, \core\notification::ERROR);
+        }
+    }
+
+    /**
      * Refuse a request which changes something unless a site manager sent it from a form of this site.
      *
      * @return void
@@ -149,6 +177,9 @@ class common {
         }
         require_sesskey();
         require_capability('moodle/site:config', \context_system::instance());
+        if (!self::code_tools_allowed()) {
+            throw new \moodle_exception('codetoolslocked', 'local_devassist');
+        }
     }
 
     /**

@@ -27,8 +27,7 @@ require_once(__DIR__ . '/locallib.php');
 require_once(__DIR__ . '/configslib.php');
 
 require_admin();
-local_devassist\common::check_developer_tools_enabled();
-local_devassist\common::check_developer_tools_enabled();
+local_devassist\common::require_code_tools();
 
 $url = new moodle_url('/local/devassist/multisite.php');
 $PAGE->set_url($url);
