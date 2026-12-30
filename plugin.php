@@ -72,7 +72,8 @@ if ($additional && common::code_tools_allowed()) {
 }
 $links = [];
 foreach ($tools as $identifier => $link) {
-    $links[] = html_writer::link($link, get_string($identifier, 'local_devassist'), ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+    $links[] = html_writer::link($link, get_string($identifier, 'local_devassist'),
+        ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
 }
 // The code checkers, when installed, open on the folder of this plugin.
 $folder = ltrim(str_replace('\\', '/', substr($root, strlen($CFG->dirroot))), '/');
