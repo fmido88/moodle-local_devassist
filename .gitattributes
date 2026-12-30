@@ -1,0 +1,4 @@
+# Left out of release packages.
+/tests/lab export-ignore
+/.github export-ignore
+/.gitattributes export-ignore

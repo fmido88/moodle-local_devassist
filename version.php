@@ -25,7 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_devassist';
-$plugin->release = '2.1.0';
-$plugin->version = 2026032200;
+$plugin->release = '2.2.0';
+$plugin->version = 2026123000;
 $plugin->requires = 2022112800;
 $plugin->maturity = MATURITY_STABLE;
+$plugin->supported = [502, 502];
