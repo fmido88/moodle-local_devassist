@@ -97,7 +97,8 @@ if ($additional) {
 
 echo $OUTPUT->heading(get_string('testcommands', 'local_devassist'), 4);
 $commands = "php vendor/bin/phpunit --testsuite {$component}_testsuite\n"
-    . "php vendor/bin/behat --config " . ($CFG->behat_dataroot ?? '<behat_dataroot>') . "/behatrun/behat/behat.yml --tags=@{$component}";
+    . "php vendor/bin/behat --config " . ($CFG->behat_dataroot ?? '<behat_dataroot>')
+    . "/behatrun/behat/behat.yml --tags=@{$component}";
 echo html_writer::tag('pre', s($commands), ['class' => 'border p-2', 'style' => 'direction: ltr;']);
 
 $table = new html_table();

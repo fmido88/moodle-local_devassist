@@ -16,7 +16,8 @@
 
 namespace local_devassist;
 
-use local_devassist\local\php_writer;
+use local_devassist\local\change_set;
+use local_devassist\local\plugin_files;
 
 /**
  * Reads, checks and rewrites the capabilities of a plugin.
@@ -173,21 +174,25 @@ class capabilities_edit {
     }
 
     /**
-     * Write the file.
+     * Plan the new db/access.php. The content is run once, to be sure that it gives the capabilities of the rows.
      *
      * @param array $rows
-     * @return bool
+     * @param change_set $changes of the plugin.
+     * @throws \UnexpectedValueException on a wrong value, or if the code around the array changes the result.
      */
-    public function save(array $rows): bool {
+    public function plan(array $rows, change_set $changes): void {
         $expected = $this->capabilities($rows);
-        if (!is_dir(dirname($this->path)) && !mkdir(dirname($this->path), 0777, true)) {
-            return false;
-        }
-        return php_writer::write($this->path, $this->content($rows), function ($temp) use ($expected) {
+        $content = $this->content($rows);
+        if (plugin_files::syntax_error('access.php', $content) === null) {
+            $temp = make_request_directory() . '/access.php';
+            file_put_contents($temp, $content);
             $capabilities = [];
             include($temp);
-            return $capabilities == $expected;
-        });
+            if ($capabilities != $expected) {
+                throw new \UnexpectedValueException(get_string('file_edit_error', 'local_devassist'));
+            }
+        }
+        $changes->put('db/access.php', $content);
     }
 
     /**

@@ -84,6 +84,11 @@ final class scaffold_test extends \advanced_testcase {
         $this->assertStringContainsString('public static function viewed(\\core\\event\\course_viewed $event)', $class);
         $this->assertStringContainsString('public static function created(\\core\\event\\course_created $event)', $class);
 
+        $events = file_get_contents("{$this->root}/db/events.php");
+        $this->assertStringContainsString("'eventname' => '\\\\core\\\\event\\\\course_viewed',", $events);
+        // The description and the empty line of the file block are two lines.
+        $this->assertMatchesRegularExpression('/^ \* Add description here\R \*\R \* @package/m', $events);
+
         $observers = [];
         include("{$this->root}/db/events.php");
         $this->assertSame('\\local_demo\\observer::viewed', $observers[0]['callback']);

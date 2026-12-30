@@ -23,6 +23,12 @@
  */
 
 require_once('../../config.php');
+require_once('locallib.php');
+
+use local_devassist\local\change_page;
+use local_devassist\local\change_set;
+use local_devassist\local\plugin_files;
+use local_devassist\local\version_file;
 
 require_admin();
 local_devassist\common::require_code_tools();
@@ -30,14 +36,12 @@ local_devassist\common::require_code_tools();
 $component = optional_param('component', '', PARAM_COMPONENT);
 $action = optional_param('action', '', PARAM_ALPHA);
 $json = optional_param('data', '', PARAM_RAW);
+$bump = optional_param('bump', 0, PARAM_BOOL);
+$fingerprint = optional_param('fingerprint', '', PARAM_ALPHANUM);
 
 $url = new moodle_url('/local/devassist/cap_edit.php');
-$PAGE->set_url(new moodle_url($url, $component ? ['component' => $component] : []));
-$PAGE->set_context(context_system::instance());
-$PAGE->set_pagelayout('admin');
-$title = get_string('cap_edit', 'local_devassist');
-$PAGE->set_heading($title);
-$PAGE->set_title($title);
+$pageurl = new moodle_url($url, $component ? ['component' => $component] : []);
+change_page::setup($pageurl, get_string('cap_edit', 'local_devassist'));
 
 if (!$component) {
     $form = new local_devassist\form\capabilities();
@@ -51,27 +55,32 @@ if (!$component) {
     exit;
 }
 
+// Only additional plugins: the files of Moodle itself are not edited.
+$files = new plugin_files($component);
 $editor = local_devassist\capabilities_edit::for_component($component);
 $error = '';
-$preview = '';
+$changes = null;
 try {
     if ($action !== '') {
         local_devassist\common::require_post_action();
         $rows = json_decode($json, true, 16, JSON_THROW_ON_ERROR);
-        if ($action === 'save') {
-            if ($editor->save($rows)) {
-                redirect($PAGE->url, get_string('file_edit_success', 'local_devassist'), null,
-                    \core\output\notification::NOTIFY_SUCCESS);
+        if ($action === 'preview' || $action === 'save') {
+            $changes = new change_set($files);
+            $editor->plan($rows, $changes);
+            if ($bump && !$changes->is_empty()) {
+                version_file::bump($changes, $component);
             }
-            $error = get_string('file_edit_error', 'local_devassist');
-        } else if ($action === 'preview') {
-            $preview = $editor->content($rows);
+            if ($action === 'save') {
+                $changes->apply($fingerprint);
+                change_page::saved($pageurl, $bump);
+            }
         }
     } else {
         $rows = $editor->rows();
     }
 } catch (\UnexpectedValueException | \JsonException $e) {
     $error = $e->getMessage();
+    $changes = null;
     $rows = json_decode($json, true) ?: [];
 }
 
@@ -133,19 +142,8 @@ if ($error !== '') {
     echo $OUTPUT->notification(s($error), 'error');
 }
 
-$hidden = function (string $action, string $data) use ($component): string {
-    $html = '';
-    foreach (['sesskey' => sesskey(), 'component' => $component, 'action' => $action, 'data' => $data] as $name => $value) {
-        $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
-    }
-    return $html;
-};
-
-if ($preview !== '') {
-    echo html_writer::tag('pre', s($preview), ['class' => 'border p-3']);
-    echo html_writer::tag('form', $hidden('save', $json) . html_writer::empty_tag('input',
-        ['type' => 'submit', 'class' => 'btn btn-primary mb-4', 'value' => get_string('savechanges')]),
-        ['method' => 'post', 'action' => $url->out(false)]);
+if ($changes) {
+    echo change_page::preview($changes, $url, ['component' => $component, 'bump' => (int)$bump], ['data' => $json]);
 }
 
 $datalist = '';
@@ -155,14 +153,19 @@ foreach (get_all_capabilities() as $capability) {
 echo html_writer::tag('datalist', $datalist, ['id' => 'devassist-caps']);
 echo html_writer::tag('template', $row, ['id' => 'devassist-caprow']);
 
-$form = $hidden('preview', json_encode($rows));
+$form = '';
+$posted = ['sesskey' => sesskey(), 'component' => $component, 'action' => 'preview', 'data' => json_encode($rows)];
+foreach ($posted as $name => $value) {
+    $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
+}
 $form .= html_writer::div('', '', ['data-region' => 'rows']);
 $form .= html_writer::tag('button', get_string('addmore', 'local_devassist'),
     ['type' => 'button', 'class' => 'btn btn-secondary', 'data-action' => 'add']);
 $form .= ' ' . html_writer::tag('button', get_string('undodelete', 'local_devassist'),
     ['type' => 'button', 'class' => 'btn btn-link', 'data-action' => 'undo', 'hidden' => 'hidden']);
+$form .= change_page::bump_field();
 $form .= ' ' . html_writer::empty_tag('input',
-    ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('preview')]);
+    ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('showchanges', 'local_devassist')]);
 $form .= ' ' . html_writer::link($url, get_string('cancel'), ['class' => 'btn btn-link']);
 echo html_writer::tag('form', $form, ['method' => 'post', 'action' => $url->out(false), 'id' => 'devassist-caps-form']);
 

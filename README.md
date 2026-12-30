@@ -29,8 +29,8 @@ Site administration > Development > Developer Assistant Tools has two links: _Ba
 The developing page opens a plugin at a glance, its release check and missing strings, editors for its files and db
 files, adding an observer, hook callback, task, web service, event, message, cache, lib.php callback, routed page,
 payment or privacy provider or upgrade step, and the developer tools of Moodle and other plugins which are installed.
-Every change to a file is shown before it is written, nothing which is there is replaced by an added part, and copies
-of replaced files are kept in dataroot.
+The file editor, the db file editors, the capability editor and the add page show every change before writing it,
+and keep copies of replaced files in dataroot. Nothing which is there is replaced by an added part.
 
 ## Code tools are locked until config.php allows them ##
 

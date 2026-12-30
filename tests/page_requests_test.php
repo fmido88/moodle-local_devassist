@@ -38,7 +38,7 @@ final class page_requests_test extends \basic_testcase {
             ['multisite.php', 'local_devassist_create_site_config('],
             ['multisite.php', 'local_devassist_delete_site_config('],
             ['multisite.php', 'local_devassist_save_site_config('],
-            ['cap_edit.php', '$editor->save('],
+            ['cap_edit.php', '$changes->apply('],
             ['dbfiles.php', '$changes->apply('],
             ['addpart.php', '$changes->apply('],
         ];

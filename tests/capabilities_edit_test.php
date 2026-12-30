@@ -16,6 +16,9 @@
 
 namespace local_devassist;
 
+use local_devassist\local\change_set;
+use local_devassist\local\plugin_files;
+
 /**
  * Tests of the capabilities editor.
  *
@@ -29,9 +32,14 @@ final class capabilities_edit_test extends \basic_testcase {
     /** @var string temporary access.php file. */
     private string $path;
 
+    /** @var string directory of the plugin. */
+    private string $root;
+
     protected function setUp(): void {
         parent::setUp();
-        $this->path = tempnam(sys_get_temp_dir(), 'access');
+        $this->root = make_request_directory();
+        mkdir("{$this->root}/db");
+        $this->path = "{$this->root}/db/access.php";
         file_put_contents($this->path, <<<'PHP'
 <?php
 // Header.
@@ -50,9 +58,16 @@ $deprecatedcapabilities = ['local/demo:old' => ['replacement' => 'local/demo:vie
 PHP);
     }
 
-    protected function tearDown(): void {
-        unlink($this->path);
-        parent::tearDown();
+    /**
+     * Write the rows as the page does.
+     *
+     * @param capabilities_edit $editor
+     * @param array $rows
+     */
+    private function save(capabilities_edit $editor, array $rows): void {
+        $changes = new change_set(new plugin_files('local_demo', $this->root, make_request_directory()));
+        $editor->plan($rows, $changes);
+        $changes->apply($changes->fingerprint());
     }
 
     public function test_save_keeps_the_rest_of_the_file(): void {
@@ -60,7 +75,7 @@ PHP);
         $rows = $editor->rows();
         $rows[] = ['name' => 'edit', 'captype' => 'write', 'contextlevel' => CONTEXT_SYSTEM,
             'risks' => 0, 'archetypes' => ['manager' => CAP_ALLOW, 'student' => CAP_INHERIT], 'clonefrom' => ''];
-        $this->assertTrue($editor->save($rows));
+        $this->save($editor, $rows);
 
         $content = file_get_contents($this->path);
         $this->assertStringContainsString('$deprecatedcapabilities', $content);
@@ -73,7 +88,7 @@ PHP);
 
     public function test_deleting_every_row(): void {
         $editor = new capabilities_edit('local', 'demo', $this->path);
-        $this->assertTrue($editor->save([]));
+        $this->save($editor, []);
         $this->assertSame([], $editor->rows());
     }
 
