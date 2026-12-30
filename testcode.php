@@ -46,9 +46,7 @@ if ($code !== null && $code !== '') {
 }
 
 if ($code) {
-    /**
-     * @var moodle_transaction
-     */
+    // Type hint for the editor: moodle_transaction.
     $tr = $DB->start_delegated_transaction();
 
     try {
@@ -68,7 +66,7 @@ if ($code) {
             try {
                 $tr->rollback($e);
             } catch (Throwable $de) {
-                // Ignore.
+                debugging($de->getMessage(), DEBUG_DEVELOPER);
             }
             // Shouldn't be reached.
             $output .= local_devassist_test_exception_handler($e);

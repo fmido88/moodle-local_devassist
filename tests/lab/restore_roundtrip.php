@@ -26,6 +26,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 if (PHP_SAPI !== 'cli' || empty($argv[1]) || !is_file($argv[1])) {
     exit("Usage: php restore_roundtrip.php /path/to/throwaway/moodle/config.php\n");
 }
@@ -43,15 +44,23 @@ $work = make_temp_directory('devassist_roundtrip');
 
 \core\session\manager::set_user(get_admin());
 
+/**
+ * Print the result of one check.
+ */
 function check(string $what, bool $ok): void {
     echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
 }
 
+/**
+ * Row counts of the tables a restore must bring back.
+ */
 function counts(): array {
     global $DB;
     $counts = [];
     foreach ($DB->get_tables(false) as $table) {
-        if (!in_array($table, ['log', 'logstore_standard_log', 'config_log', 'sessions', 'config', 'config_plugins', 'files', 'task_adhoc', 'task_log'])
+        if (!in_array($table,
+            ['log', 'logstore_standard_log', 'config_log', 'sessions', 'config', 'config_plugins',
+                'files', 'task_adhoc', 'task_log'])
                 && !str_ends_with($table, '_del')) {
             $counts[$table] = $DB->count_records($table);
         }
@@ -60,8 +69,11 @@ function counts(): array {
     return $counts;
 }
 
-/** Back up the database and return the chunk files. */
+/**
+ * Back up the database and return the chunk files.
+ */
 function backup(int $chunksize, string $format = 'zip'): array {
+    global $work;
     // Backups kept on the server by earlier runs would be taken as parts of this one.
     array_map('unlink', glob(make_temp_directory('local_devassist') . '/database_tables_*'));
     $backup = new backup_database_tables(true, false);
@@ -74,13 +86,15 @@ function backup(int $chunksize, string $format = 'zip'): array {
     sort($files);
     $kept = [];
     foreach ($files as $i => $file) {
-        $kept[$i] = $GLOBALS['work'] . '/' . basename($file);
+        $kept[$i] = $work . '/' . basename($file);
         rename($file, $kept[$i]);
     }
     return $kept;
 }
 
-/** Restore from backup files as the restore page does. */
+/**
+ * Restore from backup files as the restore page does.
+ */
 function restore(array $files): void {
     $source = [];
     foreach ($files as $file) {
@@ -128,7 +142,8 @@ if (!$DB->get_manager()->table_exists($table)) {
 
 restore($chunks);
 
-check('config value restored', $DB->get_field('config_plugins', 'value', ['plugin' => 'local_devassist', 'name' => 'labmarker']) === 'before');
+check('config value restored',
+    $DB->get_field('config_plugins', 'value', ['plugin' => 'local_devassist', 'name' => 'labmarker']) === 'before');
 $restored = $DB->get_record('course_categories', ['id' => $category->id]);
 check('record restored with its id and text', $restored && str_contains($restored->description, 'عربى'));
 check('extra record removed', !$DB->record_exists('user_preferences', ['name' => 'labextra']));
@@ -150,7 +165,8 @@ set_config('labmarker', 'tar', 'local_devassist');
 $tar = backup(70000, 'tar.gz');
 set_config('labmarker', 'changed', 'local_devassist');
 restore($tar);
-check('tar.gz round trip', $DB->get_field('config_plugins', 'value', ['plugin' => 'local_devassist', 'name' => 'labmarker']) === 'tar');
+check('tar.gz round trip',
+    $DB->get_field('config_plugins', 'value', ['plugin' => 'local_devassist', 'name' => 'labmarker']) === 'tar');
 
 // A broken table file must change nothing.
 $bad = $work . '/bad.zip';

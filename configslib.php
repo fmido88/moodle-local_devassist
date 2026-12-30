@@ -22,15 +22,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Get the configuration file directory root.
  * @return string
  */
 function local_devassist_get_config_dirroot(): string {
     global $CFG;
-    include ("$CFG->dirroot/version.php");
+    include("$CFG->dirroot/version.php");
 
     if ((int)$branch < 501) {
         return $CFG->dirroot;

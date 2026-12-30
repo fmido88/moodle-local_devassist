@@ -443,7 +443,7 @@ class missing_strings {
 
         $this->look_for_help_button($filecontents);
 
-        // Strings for javascript: strings_for_js(['one', 'two'], 'component').
+        // Strings for javascript, passed as a list to strings_for_js.
         $pattern = '/->strings_for_js\s*\(\s*\[([^\]]*)\]\s*,\s*[\'"]([a-z0-9_]+)[\'"]/';
         preg_match_all($pattern, $filecontents, $calls, PREG_SET_ORDER);
         foreach ($calls as $call) {

@@ -18,10 +18,14 @@
  * CLI helper to manage multi-site Moodle config files.
  *
  * @package    local_devassist
+ * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 define('CLI_SCRIPT', true);
 
+// The domain has to be read before config.php picks the site.
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 foreach ($_SERVER['argv'] ?? [] as $arg) {
     if (strpos($arg, '--domain=') === 0) {
         putenv('MOODLE_DOMAIN=' . substr($arg, 9));
@@ -74,7 +78,8 @@ $help = "Usage: php local/devassist/cli/multiconfig.php [options]\n\n"
     . "  --help, -h           Show this help message.\n\n"
     . "Examples:\n"
     . "  php local/devassist/cli/multiconfig.php --list\n"
-    . "  php local/devassist/cli/multiconfig.php --new=https://example.local/moodle --dbname=moodle_b --dataroot=/var/moodledata_b\n"
+    . "  php local/devassist/cli/multiconfig.php --new=https://example.local/moodle --dbname=moodle_b"
+        . " --dataroot=/var/moodledata_b\n"
     . "  php local/devassist/cli/multiconfig.php --delete=example.local/moodle\n"
     . "  php local/devassist/cli/multiconfig.php --build\n"
     . "  php local/devassist/cli/multiconfig.php --backup\n";
@@ -102,7 +107,9 @@ $currentstatus = local_devassist_is_dynamic_config() ? 'dynamic' : 'single';
 
 if ($options['list']) {
     cli_writeln('Moodle config root: ' . $cfgdir);
-    cli_writeln('Current config mode: ' . ($currentstatus === 'dynamic' ? 'dynamic multi-site loader' : 'single installation config'));
+    cli_writeln('Current config mode: ' . ($currentstatus === 'dynamic' ?
+        'dynamic multi-site loader' :
+        'single installation config'));
     cli_writeln('Active config source: ' . ($currentconfig ?: 'none'));
     cli_writeln('Managed sites:');
     $configs = local_devassist_list_configs();

@@ -18,6 +18,8 @@
  * CLI script for sorting language strings files for a plugin component.
  *
  * @package    local_devassist
+ * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 define('CLI_SCRIPT', true);

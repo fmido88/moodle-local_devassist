@@ -80,6 +80,11 @@ class backup_plugins extends backup_base {
         $this->trace("$count plugins has been added.");
     }
 
+    /**
+     * Leave a plugin out of the backup.
+     *
+     * @param string $component
+     */
     public function exclude_plugin(string $component) {
         if (clean_param($component, PARAM_COMPONENT) !== $component) {
             throw new coding_exception("Invalid component $component");

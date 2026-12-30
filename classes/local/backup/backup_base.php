@@ -248,6 +248,11 @@ abstract class backup_base extends backup_restore_base {
         return str_replace($base, '', $fullpath);
     }
 
+    /**
+     * The files collected for the archive.
+     *
+     * @return array
+     */
     public function get_files_ready_to_archive() {
         if (empty($this->tozipfiles)) {
             debugging('No files to archive, the method ::backup should be called first.', DEBUG_DEVELOPER);
@@ -286,7 +291,7 @@ abstract class backup_base extends backup_restore_base {
 
     /**
      * Binary split a file into fixed-size chunks.
-     * 
+     *
      * @param string $bigfile
      * @param int $chunksize
      * @param string $basetemp
@@ -307,7 +312,7 @@ abstract class backup_base extends backup_restore_base {
             $partname = "{$thing}_{$now}_chunk_" . str_pad($partnum, 4, '0', STR_PAD_LEFT) . '.' . $this->format;
             $partpath = $basetemp . DIRECTORY_SEPARATOR . $partname;
             $part = fopen($partpath, 'wb');
-            
+
             if (!$part) {
                 fclose($handle);
                 throw new \moodle_exception('file_edit_error', 'local_devassist');

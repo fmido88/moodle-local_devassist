@@ -25,7 +25,8 @@ namespace local_devassist\local;
  */
 class backup_set {
     /** @var string pattern of the names of backup files. */
-    public const PATTERN = '/^(database_tables|files|plugins)_(\d+)_(?:chunk_(\d+)|(bundle))\.(zip|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/';
+    public const PATTERN = '/^(database_tables|files|plugins)_(\d+)_(?:chunk_(\d+)|(bundle))' .
+        '\.(zip|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/';
 
     /**
      * Group the backup files of a directory, the newest backup first.

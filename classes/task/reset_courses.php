@@ -28,6 +28,9 @@ use core\task\adhoc_task;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class reset_courses extends adhoc_task {
+    /**
+     * Reset the chosen courses.
+     */
     public function execute() {
 
         $trace = new text_progress_trace;

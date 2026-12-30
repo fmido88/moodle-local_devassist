@@ -31,6 +31,7 @@ require_once("{$CFG->libdir}/csvlib.class.php");
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_database_tables extends backup_base {
+    /** @var string Archive format. */
     protected const FORMAT = 'json';
     /**
      * Array of skipped tables mainly logs and sessions.

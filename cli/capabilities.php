@@ -18,6 +18,8 @@
  * CLI script to add or list capability definitions for a plugin component.
  *
  * @package    local_devassist
+ * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 define('CLI_SCRIPT', true);
@@ -31,7 +33,7 @@ require_once($CFG->libdir . '/clilib.php');
         'type'       => false,
         'plugin'     => false,
         'list'       => false,
-        'interactive'=> false,
+        'interactive' => false,
     ],
     [
         'h' => 'help',

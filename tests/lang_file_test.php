@@ -75,6 +75,9 @@ PHP;
 
     public function test_a_changed_value_is_not_saved(): void {
         $file = new class(self::SOURCE) extends lang_file {
+            /**
+             * Break the content as a faulty edit would.
+             */
             public function damage(): void {
                 unset($this->entries['beta']);
             }

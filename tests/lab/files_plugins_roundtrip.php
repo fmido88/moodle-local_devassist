@@ -26,6 +26,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 if (PHP_SAPI !== 'cli' || empty($argv[1]) || !is_file($argv[1])) {
     exit("Usage: php files_plugins_roundtrip.php /path/to/throwaway/moodle/config.php\n");
 }
@@ -60,11 +61,16 @@ remove_dir($work, true);
 
 \core\session\manager::set_user(get_admin());
 
+/**
+ * Print the result of one check.
+ */
 function check(string $what, bool $ok): void {
     echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
 }
 
-/** Run a backup and move its files away. */
+/**
+ * Run a backup and move its files away.
+ */
 function run_backup(backup_base $backup, string $thing, string $format): array {
     global $work;
     array_map('unlink', array_filter(glob(make_temp_directory('local_devassist') . "/{$thing}_*"), 'is_file'));
@@ -81,7 +87,9 @@ function run_backup(backup_base $backup, string $thing, string $format): array {
     return $kept;
 }
 
-/** Extract backup files as the restore page does. */
+/**
+ * Extract backup files as the restore page does.
+ */
 function run_restore(restore_base $restorer, array $files): void {
     $restorer->set_source($files);
     ob_start();

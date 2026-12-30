@@ -18,6 +18,8 @@
  * CLI script to find and interactively add missing language strings.
  *
  * @package    local_devassist
+ * @copyright  2026 Mohammad Farouk <phun.for.physics@gmail.com>
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 define('CLI_SCRIPT', true);
@@ -82,13 +84,17 @@ if (empty($strings)) {
     exit(0);
 }
 
-$targetfile = $info->rootdir . DIRECTORY_SEPARATOR . 'lang' . DIRECTORY_SEPARATOR . $language . DIRECTORY_SEPARATOR . $component . '.php';
+$targetfile = $info->rootdir . DIRECTORY_SEPARATOR
+    . 'lang' . DIRECTORY_SEPARATOR . $language . DIRECTORY_SEPARATOR . $component . '.php';
 $existing = '';
 if (file_exists($targetfile)) {
     $existing = file_get_contents($targetfile);
 }
 
-$content = $existing ?: "<?php\n" . "\n" . local_devassist\common::get_standard_moodle_boilerplate() . local_devassist\common::get_default_file_doc_block($component) . local_devassist\common::get_moodle_internal_check();
+$content = $existing ?: "<?php\n" . "\n" .
+    local_devassist\common::get_standard_moodle_boilerplate()
+    . local_devassist\common::get_default_file_doc_block($component)
+    . local_devassist\common::get_moodle_internal_check();
 $langfile = new local_devassist\local\lang_file($content);
 
 $added = 0;

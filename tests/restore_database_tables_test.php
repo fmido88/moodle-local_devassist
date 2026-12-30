@@ -100,15 +100,24 @@ final class restore_database_tables_test extends \advanced_testcase {
             /** @var string */
             public static string $directory;
 
+            /**
+             * Use the given folder.
+             */
             public function __construct(string $directory) {
                 parent::__construct(false, false);
                 self::$directory = $directory;
             }
 
+            /**
+             * The folder holding the test data.
+             */
             public static function get_unzip_location(): string {
                 return self::$directory;
             }
 
+            /**
+             * Run the restore.
+             */
             public function run(): void {
                 $this->restore();
             }
