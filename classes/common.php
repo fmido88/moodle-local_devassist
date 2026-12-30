@@ -64,9 +64,9 @@ class common {
     public static function get_file_doc_block($package = '', $copyright = '', $license = '', $description = '') {
         $return = "/**" . "\n";
         if (!empty($description)) {
-            $return .= $description;
+            $return .= rtrim($description, "\n") . "\n";
         } else {
-            $return .= " * Add description here";
+            $return .= " * Add description here" . "\n";
         }
         $return .= " *" . "\n";
 

@@ -142,7 +142,8 @@ class scaffold {
 public static function $name(\\$event \$event): void {
 }
 CODE);
-        $this->entry('observers', "[\n    'eventname' => '\\\\$event',\n"
+        $eventname = str_replace('\\', '\\\\', "\\$event");
+        $this->entry('observers', "[\n    'eventname' => '$eventname',\n"
             . "    'callback' => '\\\\{$this->component}\\\\observer::$name',\n]");
     }
 
