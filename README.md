@@ -26,8 +26,8 @@ Developer Assistance provides several tools helping developers
 ## Code tools are locked until config.php allows them ##
 
 The pages which run code or write code and configuration files (evaluate PHP, edit plugin files, capabilities,
-language strings, multi-site), the restore page (database tables too) and bulk course reset need this line in
-config.php. Add it on development sites only, above the line which includes lib/setup.php:
+language strings, multi-site, and restoring files or plugins) need this line in config.php. Add it on development
+sites only, above the line which includes lib/setup.php:
 
     $CFG->local_devassist_allowcodetools = true;
 

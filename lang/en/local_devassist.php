@@ -103,7 +103,7 @@ $string['check_version'] = 'Not set in version.php';
 $string['chunksize'] = 'Chunk size';
 $string['chunksize_help'] = 'The max size of the output chunks (zip files) as if the backed up data exceeds this size it will divided into several files.';
 $string['clonepermissionsfrom'] = 'Clone permission from:';
-$string['codetoolslocked'] = 'Tools which run or write code, restore data or reset courses are locked on this site. On a development site only, add $CFG->local_devassist_allowcodetools = true; to config.php.';
+$string['codetoolslocked'] = 'Tools which run or write code, including the restore of files and plugins, are locked on this site. On a development site only, add $CFG->local_devassist_allowcodetools = true; to config.php.';
 $string['comparerestore'] = 'Compare and restore';
 $string['contextlevel'] = 'Context Level';
 
