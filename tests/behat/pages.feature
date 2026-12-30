@@ -36,7 +36,7 @@ Feature: Developer assistant pages
     And I set the field "type" to "local"
     And I set the field "local" to "devassist"
     And I press "Submit"
-    Then I should see "local_devassist" in the "h3" "css_element"
+    Then "//h3[normalize-space(.)='local_devassist']" "xpath_element" should exist
 
   Scenario: Open the missing strings report
     When I visit "/local/devassist/missing_strings.php?fullcomponent=local_devassist&lang=en"
