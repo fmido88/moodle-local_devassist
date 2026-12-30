@@ -37,6 +37,14 @@ local_devassist_display_developer_confirmation();
 
 $code = optional_param('code', null, PARAM_RAW);
 
+// Code runs only when this page's own form sent it, never from a link on another site.
+if ($code !== null && $code !== '') {
+    if (!data_submitted()) {
+        redirect($url);
+    }
+    require_sesskey();
+}
+
 $output = '';
 
 if ($code) {
@@ -76,6 +84,9 @@ $mform->addElement('textarea', 'code', 'Code');
 if ($code) {
     $mform->setDefault('code', $code);
 }
+
+$mform->addElement('hidden', 'sesskey', sesskey());
+$mform->setType('sesskey', PARAM_ALPHANUM);
 
 $mform->addElement('submit', 'eval', 'Evaluate');
 
