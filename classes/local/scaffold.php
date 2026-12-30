@@ -69,6 +69,41 @@ class scaffold {
     }
 
     /**
+     * The classes of a namespace in core, its subsystems and one plugin. Read from the file names, so that none is loaded.
+     *
+     * @param string $component
+     * @param string $namespace such as event or hook.
+     * @return string[]
+     */
+    public static function class_names(string $component, string $namespace): array {
+        global $CFG;
+        $places = ['core' => "{$CFG->libdir}/classes"];
+        foreach (core_component::get_core_subsystems() as $subsystem => $directory) {
+            if ($directory) {
+                $places["core_$subsystem"] = "$directory/classes";
+            }
+        }
+        $places[$component] = core_component::get_component_directory($component) . '/classes';
+
+        $names = [];
+        foreach ($places as $owner => $directory) {
+            if (!is_dir("$directory/$namespace")) {
+                continue;
+            }
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator("$directory/$namespace", \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if ($file->getExtension() === 'php') {
+                    $relative = substr($file->getPathname(), strlen("$directory/"), -4);
+                    $names[] = "$owner\\" . str_replace(['/', '\\'], '\\', $relative);
+                }
+            }
+        }
+        sort($names);
+        return $names;
+    }
+
+    /**
      * Plan one addition.
      *
      * @param string $kind one of KINDS.

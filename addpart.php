@@ -141,16 +141,8 @@ if (in_array('name', $fields)) {
 }
 if (in_array('target', $fields)) {
     // Offer the classes of this site.
-    $namespace = $kind === 'observer' ? 'event' : 'hook';
-    $choices = [];
-    $components = array_merge(['core'], array_keys(core_component::get_subsystems()));
-    $components = array_map(fn($item) => $item === 'core' ? $item : "core_$item", $components);
-    $components = array_unique(array_merge(['core', $component], $components));
-    foreach ($components as $item) {
-        $choices += core_component::get_component_classes_in_namespace($item, $namespace);
-    }
-    ksort($choices);
-    $input('target', get_string("field_target_$kind", 'local_devassist'), $target, array_keys($choices));
+    $choices = scaffold::class_names($component, $kind === 'observer' ? 'event' : 'hook');
+    $input('target', get_string("field_target_$kind", 'local_devassist'), $target, $choices);
 }
 if ($kind !== 'upgradestep') {
     $inner .= change_page::bump_field();

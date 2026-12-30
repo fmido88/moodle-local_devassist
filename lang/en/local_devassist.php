@@ -321,6 +321,7 @@ $string['strings_untranslated'] = 'Not translated yet ({$a})';
 $string['strings_unused'] = 'Possibly unused ({$a}), check before deleting';
 $string['syntaxerror'] = 'Syntax error, the file cannot be saved: {$a}';
 $string['undodelete'] = 'Undo delete';
+$string['testcommands'] = 'Commands which run the tests of this plugin';
 $string['unknownplugin'] = 'This is not an additional plugin of this site.';
 $string['upgradepage'] = 'Upgrade page';
 $string['uploadzipfile'] = 'Upload zip file {$a}';

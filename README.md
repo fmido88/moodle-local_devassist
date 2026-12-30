@@ -23,6 +23,15 @@ Developer Assistance provides several tools helping developers
     * Execute a php code from browser interface.
     * Edit plugins files from browser interface.
 
+## Two pages ##
+
+Site administration > Development > Developer Assistant Tools has two links: _Backup and restore_, and _Developing_.
+The developing page opens a plugin at a glance, its release check and missing strings, editors for its files and db
+files, adding an observer, hook callback, task, web service, event, message, cache, lib.php callback, routed page,
+payment or privacy provider or upgrade step, and the developer tools of Moodle and other plugins which are installed.
+Every change to a file is shown before it is written, nothing which is there is replaced by an added part, and copies
+of replaced files are kept in dataroot.
+
 ## Code tools are locked until config.php allows them ##
 
 The pages which run code or write code and configuration files (evaluate PHP, edit plugin files, capabilities,

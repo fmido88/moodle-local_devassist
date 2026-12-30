@@ -70,17 +70,34 @@ if ($additional && common::code_tools_allowed()) {
     $tools['dbfiles'] = new moodle_url('/local/devassist/dbfiles.php', ['component' => $component]);
     $tools['cap_edit'] = new moodle_url('/local/devassist/cap_edit.php', ['component' => $component]);
 }
-$tools['purgecachespage'] = new moodle_url('/admin/purgecaches.php');
 $links = [];
 foreach ($tools as $identifier => $link) {
-    $text = $identifier === 'purgecachespage' ? get_string('purgecaches', 'admin') : get_string($identifier, 'local_devassist');
-    $links[] = html_writer::link($link, $text, ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+    $links[] = html_writer::link($link, get_string($identifier, 'local_devassist'), ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
 }
+// The code checkers, when installed, open on the folder of this plugin.
+$folder = ltrim(str_replace('\\', '/', substr($root, strlen($CFG->dirroot))), '/');
+$others = [
+    'local_codechecker' => new moodle_url('/local/codechecker/index.php', ['path' => $folder]),
+    'local_moodlecheck' => new moodle_url('/local/moodlecheck/index.php', ['path' => $folder]),
+    'tool_xmldb' => new moodle_url('/admin/tool/xmldb/index.php'),
+];
+foreach ($others as $other => $link) {
+    if (core_component::get_component_directory($other)) {
+        $links[] = html_writer::link($link, get_string('pluginname', $other), ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+    }
+}
+$links[] = html_writer::link(new moodle_url('/admin/purgecaches.php'), get_string('purgecaches', 'admin'),
+    ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
 echo html_writer::div(implode('', $links), 'my-3');
 if ($additional) {
     echo $OUTPUT->single_button(new moodle_url('/local/devassist/releasezip.php', ['component' => $component]),
         get_string('release_zip', 'local_devassist'), 'post');
 }
+
+echo $OUTPUT->heading(get_string('testcommands', 'local_devassist'), 4);
+$commands = "php vendor/bin/phpunit --testsuite {$component}_testsuite\n"
+    . "php vendor/bin/behat --config " . ($CFG->behat_dataroot ?? '<behat_dataroot>') . "/behatrun/behat/behat.yml --tags=@{$component}";
+echo html_writer::tag('pre', s($commands), ['class' => 'border p-2', 'style' => 'direction: ltr;']);
 
 $table = new html_table();
 foreach ($plugin->about() as $identifier => $value) {

@@ -127,7 +127,8 @@ class plugin_info {
      * @return string[]
      */
     public function events(): array {
-        return array_keys(core_component::get_component_classes_in_namespace($this->component, 'event'));
+        return array_values(array_filter(scaffold::class_names($this->component, 'event'),
+            fn($class) => str_starts_with($class, "{$this->component}\\")));
     }
 
     /**
@@ -136,7 +137,8 @@ class plugin_info {
      * @return string[]
      */
     public function hooks(): array {
-        return array_keys(core_component::get_component_classes_in_namespace($this->component, 'hook'));
+        return array_values(array_filter(scaffold::class_names($this->component, 'hook'),
+            fn($class) => str_starts_with($class, "{$this->component}\\")));
     }
 
     /**

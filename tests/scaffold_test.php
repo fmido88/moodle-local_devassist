@@ -137,6 +137,13 @@ final class scaffold_test extends \advanced_testcase {
         $this->add('callback', '', '', 'pluginfile');
     }
 
+    public function test_classes_are_listed_without_loading_them(): void {
+        $events = scaffold::class_names('local_demo', 'event');
+        $this->assertContains('core\\event\\course_viewed', $events);
+        $this->assertContains('core\\hook\\output\\before_footer_html_generation',
+            scaffold::class_names('local_demo', 'hook'));
+    }
+
     public function test_upgrade_step_raises_the_version(): void {
         $this->add('upgradestep');
         $this->add('upgradestep');
