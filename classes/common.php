@@ -145,12 +145,12 @@ class common {
      * @return bool
      */
     public static function code_tools_allowed(): bool {
-        global $CFG;
-        if (!empty($CFG->config_php_settings['local_devassist_allowcodetools'])) {
-            return true;
+        global $CFG, $DB;
+        // The tests of a Behat site choose with a setting, whatever the config.php of the developer says.
+        if (defined('BEHAT_SITE_RUNNING')) {
+            return (bool)$DB->get_field('config', 'value', ['name' => 'local_devassist_allowcodetools']);
         }
-        // A Behat site loses unknown lines of config.php, there the setting of the site is used.
-        return defined('BEHAT_SITE_RUNNING') && !empty($CFG->local_devassist_allowcodetools);
+        return !empty($CFG->config_php_settings['local_devassist_allowcodetools']);
     }
 
     /**
