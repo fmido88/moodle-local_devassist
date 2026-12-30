@@ -55,7 +55,8 @@ PHP;
         $this->assertStringContainsString("\n    indented line ; with a semicolon", $content);
 
         $path = tempnam(sys_get_temp_dir(), 'test');
-        file_put_contents($path, self::SOURCE);
+        // A Windows checkout gives this file CRLF line ends, saving always writes LF.
+        file_put_contents($path, str_replace("\r\n", "\n", self::SOURCE));
         $before = lang_file::load($path);
         $this->assertTrue($file->save($path, true));
         $this->assertEquals($before, lang_file::load($path));

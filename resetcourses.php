@@ -35,6 +35,15 @@ $PAGE->set_context(context_system::instance());
 $PAGE->set_heading($SITE->fullname);
 
 // Form definition checks the capability to reset for each course.
+// The form needs at least one course to work with.
+if (!$DB->record_exists_select('course', 'id <> ?', [SITEID])) {
+    echo $OUTPUT->header();
+    echo $OUTPUT->heading(get_string('resetcourses', 'local_devassist'));
+    echo $OUTPUT->notification(get_string('nocourses'), 'info');
+    echo $OUTPUT->footer();
+    die();
+}
+
 $form = new \local_devassist\form\reset_courses();
 
 if ($form->is_cancelled()) {
