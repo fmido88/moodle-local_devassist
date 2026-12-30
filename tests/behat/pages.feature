@@ -45,6 +45,13 @@ Feature: Developer assistant pages
     And I press "Submit"
     Then "//h3[normalize-space(.)='local_devassist']" "xpath_element" should exist
 
+  Scenario: One page holds the developer tools and one the backup tools
+    When I visit "/local/devassist/developing.php"
+    Then I should see "Write and run code"
+    And I should see "Tools of Moodle and other plugins"
+    When I visit "/local/devassist/backuptools.php"
+    Then I should see "Restore"
+
   Scenario: See one plugin at a glance
     When I visit "/local/devassist/plugin.php?component=local_devassist"
     Then I should see "English strings"

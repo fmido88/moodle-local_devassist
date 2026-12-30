@@ -74,6 +74,7 @@ Files: all moodle data saved files in the system except draft and assignment fee
 $string['backupfileslist'] = 'Backup files list';
 $string['backups'] = 'Backup plugins, files or database records.';
 $string['backuptime'] = 'Backup time';
+$string['backuptools'] = 'Backup and restore';
 $string['buildnotupdated'] = 'This changes the JavaScript source only. Run grunt to update the built file which the site uses.';
 $string['bulkresetcourses'] = 'Bulk reset courses';
 
@@ -113,11 +114,13 @@ $string['def_copyright_desc'] = 'If you left it empty the name of the editing us
 $string['def_license'] = 'Default license for new file';
 $string['def_license_desc'] = 'leaving empty will use GNU GPL v3 by default';
 $string['delete'] = 'Delete';
+$string['devassist_settings'] = 'Settings of Developer Assistant';
 $string['developerconfirmation'] = 'Are you a developer?';
 $string['developerconfirmationbutton'] = 'Yes, I\'m a developer and I know what I\'m doing.';
 $string['developerconfirmationtext'] = 'Make sure you know what are you doing before you use this page. This plugin is meant to be used on developing environment not a production site and by a developer.
 This page could change the plugin file content, so make sure that you have a backup of these files before doing anything. ';
 $string['developerwarning'] = 'This page could change the plugin file content or database, so make sure that you have a backup of these files before doing anything.';
+$string['developing'] = 'Developing';
 $string['devtools'] = 'Developer Assistant Tools';
 $string['download'] = 'Download';
 $string['downloadfile'] = 'Download {$a}';
@@ -258,6 +261,10 @@ $string['riskbitunmask'] = 'Risks';
 
 
 $string['search_missing_strings'] = 'Select component to look for missing strings';
+$string['section_code'] = 'Write and run code';
+$string['section_connected'] = 'Tools of Moodle and other plugins';
+$string['section_plugin'] = 'Check a plugin';
+$string['section_site'] = 'Site tools';
 $string['showchanges'] = 'Show changes';
 $string['string_files_nothing'] = 'No lang files found for component {$a} or there is no permission to read or write these files';
 $string['string_files_success'] = 'Language files successfully sorted:';
@@ -269,6 +276,7 @@ $string['strings_unused'] = 'Possibly unused ({$a}), check before deleting';
 $string['syntaxerror'] = 'Syntax error, the file cannot be saved: {$a}';
 $string['undodelete'] = 'Undo delete';
 $string['unknownplugin'] = 'This is not an additional plugin of this site.';
+$string['upgradepage'] = 'Upgrade page';
 $string['uploadzipfile'] = 'Upload zip file {$a}';
 $string['uploadzipfile_help'] = 'The uploaded zip file should be created by the same plugin during the backup process.';
 
