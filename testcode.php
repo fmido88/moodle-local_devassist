@@ -65,8 +65,9 @@ if ($code) {
         try {
             try {
                 $tr->rollback($e);
+            // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
             } catch (Throwable $de) {
-                debugging($de->getMessage(), DEBUG_DEVELOPER);
+                // The rollback rethrows the error that is already reported below.
             }
             // Shouldn't be reached.
             $output .= local_devassist_test_exception_handler($e);
