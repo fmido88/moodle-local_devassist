@@ -96,12 +96,14 @@ final class restore_database_tables_test extends \advanced_testcase {
         [$restorer, $directory] = $this->prepare(['user_preferences' => [
             ['id', 'userid', 'name', 'value'], [7, 2, 'a', '1'], [7, 2, 'b', '1'],
         ]]);
-        $restorer = new class($directory) extends local\restore\restore_database_tables {
+        $restorer = new class ($directory) extends local\restore\restore_database_tables {
             /** @var string */
             public static string $directory;
 
             /**
              * Use the given folder.
+             *
+             * @param string $directory folder with the table files.
              */
             public function __construct(string $directory) {
                 parent::__construct(false, false);

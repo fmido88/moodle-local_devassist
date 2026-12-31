@@ -43,7 +43,6 @@ if ($download && confirm_sesskey()) {
 $form = new local_devassist\form\backup(null, null, 'post', '_blank');
 
 if ($data = $form->get_data()) {
-
     $backup = \local_devassist\local\backup\backup_base::get_instance($data->type);
 
     $backup->set_format($data->format);

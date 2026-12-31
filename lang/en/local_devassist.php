@@ -25,7 +25,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-
 $string['about_callbacks'] = 'Hook callbacks';
 $string['about_capabilities'] = 'Capabilities';
 $string['about_dependencies'] = 'Depends on';
@@ -61,8 +60,6 @@ $string['addentry'] = 'Add an entry';
 $string['addmore'] = 'Add more';
 $string['addpart'] = 'Add to a plugin';
 $string['advancebackup'] = 'Advanced backup options';
-
-
 $string['alreadythere'] = '{$a} is already there, nothing was changed.';
 $string['backup_confirm'] = 'Your are about to create backup for the selected type of backup and download it as a zip file, this will take some time and get downloaded automatically after it.';
 $string['backup_database_tables'] = 'Backup database records';
@@ -92,8 +89,6 @@ $string['backuptime'] = 'Backup time';
 $string['backuptools'] = 'Backup and restore';
 $string['buildnotupdated'] = 'This changes the JavaScript source only. Run grunt to update the built file which the site uses.';
 $string['bulkresetcourses'] = 'Bulk reset courses';
-
-
 $string['bumpversion'] = 'Also raise the version number in version.php';
 $string['cannot_write_file'] = 'Error while try to write the lang file';
 $string['cap_edit'] = 'Edit capabilities on access.php file';
@@ -124,8 +119,6 @@ $string['clonepermissionsfrom'] = 'Clone permission from:';
 $string['codetoolslocked'] = 'Tools which run or write code, including the restore of files and plugins, are locked on this site. On a development site only, add $CFG->local_devassist_allowcodetools = true; to config.php.';
 $string['comparerestore'] = 'Compare and restore';
 $string['contextlevel'] = 'Context Level';
-
-
 $string['dbfiles'] = 'Edit the db files';
 $string['def_copyright'] = 'Default copyright for new files';
 $string['def_copyright_desc'] = 'If you left it empty the name of the editing user and email will be put by default.';
@@ -142,8 +135,6 @@ $string['developing'] = 'Developing';
 $string['devtools'] = 'Developer Assistant Tools';
 $string['download'] = 'Download';
 $string['downloadfile'] = 'Download {$a}';
-
-
 $string['earliercopies'] = 'Earlier copies';
 $string['editpluginserverfiles'] = 'Edit plugin php files';
 $string['enabledevtools'] = 'Enable developer tools';
@@ -158,8 +149,6 @@ The developer tools available:
 </ul>';
 $string['enabledevtools_error'] = 'Access to this page is denied untill developer tools option is enables in the plugin setting.';
 $string['evaluatephpcode'] = 'Evaluate a php code';
-
-
 $string['field_callback'] = 'Callback';
 $string['field_name_cache'] = 'Cache name';
 $string['field_name_callback'] = 'Fragment name, for output_fragment only';
@@ -194,8 +183,6 @@ $string['ignoredfileareas_help'] = 'Write down the list of fileareas to be ignor
 $string['ignoredtables'] = 'Ignored database tables';
 $string['ignoredtables_help'] = 'Database tables to be ignored in the backup process.';
 $string['instruction'] = 'Instructions';
-
-
 $string['invalidname'] = 'Use lower case letters, digits and underscores, starting with a letter.';
 $string['keepediting'] = 'Keep editing';
 $string['kind_caches'] = 'caches';
@@ -210,13 +197,9 @@ $string['lang_sorter'] = 'Language strings sorter';
 $string['language'] = 'Language';
 $string['language_help'] = 'Select the language required to search the lang strings, WARNING you should search for the English language first';
 $string['letters_spaces'] = 'Add line spaces between different letters';
-
-
 $string['maintenance_warning'] = 'When the process started the site will enter the maintenance mode and will return after completion, the process may take a long time. Make sure to not interrupt the process by closing the window or refreshing it.';
 $string['missing_lang_strings'] = 'Search for missing language string and make a local translation';
 $string['missing_strings'] = 'Missing strings for component ({$a})';
-
-
 $string['multisite_action'] = 'Actions';
 $string['multisite_build_dynamic_error'] = 'Unable to convert config.php into the dynamic multi-site loader after creating the site configuration.';
 $string['multisite_configuration_mode'] = 'Configuration mode';
@@ -259,11 +242,7 @@ $string['notoneclass'] = '{$a} does not end with a single class, add the method 
 $string['notplainarray'] = '{$a} in this file is not one array written out in full, so change it in the file editor.';
 $string['noversion'] = 'No version number was found in version.php.';
 $string['numberofchunks'] = 'Number of parts';
-
-
 $string['othercomponentmissingstring'] = 'The string identifier \'{$a->identifier}\' in another component \'{$a->component}\' is missing and called from this component {$a->currentcomponent}.';
-
-
 $string['otherplugin'] = 'Choose another plugin';
 $string['plugin_backup_confirm'] = 'Your are about to create backup of all additional plugins and download it as a zip file, this will take some time and downloaded automatically after it.';
 $string['plugin_page'] = 'One plugin at a glance';
@@ -272,8 +251,6 @@ $string['pluginname'] = 'Developer  Assist';
 $string['plugins_backup'] = 'Plugins backup';
 $string['postrequired'] = 'Send this from the form on its page.';
 $string['privacy:metadata'] = 'The Developer assist plugin does not store any personal data.';
-
-
 $string['read'] = 'Capability Read';
 $string['release_check'] = 'Plugin release check';
 $string['release_zip'] = 'Download a release ZIP';
@@ -303,8 +280,6 @@ $string['restore_upload'] = 'Uploaded files';
 $string['restore_wrongtype'] = 'These files are another kind of backup than the chosen one.';
 $string['restorefromzipfile'] = 'Restore from zip file';
 $string['riskbitunmask'] = 'Risks';
-
-
 $string['savedupgrade'] = 'Saved, with a new version number. Upgrade the site from the upgrade page.';
 $string['search_missing_strings'] = 'Select component to look for missing strings';
 $string['section_code'] = 'Write and run code';
@@ -315,17 +290,13 @@ $string['showchanges'] = 'Show changes';
 $string['string_files_nothing'] = 'No lang files found for component {$a} or there is no permission to read or write these files';
 $string['string_files_success'] = 'Language files successfully sorted:';
 $string['strings_added_success'] = '{$a} strings added successfully.';
-
-
 $string['strings_untranslated'] = 'Not translated yet ({$a})';
 $string['strings_unused'] = 'Possibly unused ({$a}), check before deleting';
 $string['syntaxerror'] = 'Syntax error, the file cannot be saved: {$a}';
-$string['undodelete'] = 'Undo delete';
 $string['testcommands'] = 'Commands which run the tests of this plugin';
+$string['undodelete'] = 'Undo delete';
 $string['unknownplugin'] = 'This is not an additional plugin of this site.';
 $string['upgradepage'] = 'Upgrade page';
 $string['uploadzipfile'] = 'Upload zip file {$a}';
 $string['uploadzipfile_help'] = 'The uploaded zip file should be created by the same plugin during the backup process.';
-
-
 $string['write'] = 'Capability Write';

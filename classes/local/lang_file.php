@@ -76,8 +76,10 @@ class lang_file {
             }
 
             // A comment on the same line belongs to this string.
-            while ($i + 1 < $count && is_array($tokens[$i + 1])
-                    && in_array($tokens[$i + 1][0], [T_WHITESPACE, T_COMMENT])) {
+            while (
+                $i + 1 < $count && is_array($tokens[$i + 1])
+                    && in_array($tokens[$i + 1][0], [T_WHITESPACE, T_COMMENT])
+            ) {
                 $next = $tokens[$i + 1][1];
                 if ($tokens[$i + 1][0] === T_WHITESPACE && str_contains($next, "\n")) {
                     break;

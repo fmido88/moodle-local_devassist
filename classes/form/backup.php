@@ -45,8 +45,12 @@ class backup extends \moodleform {
         $mform->addHelpButton('type', 'backup_type', 'local_devassist');
 
         $formats = archive::formats();
-        $mform->addElement('select', 'format', get_string('backup_format', 'local_devassist'),
-            array_combine($formats, $formats));
+        $mform->addElement(
+            'select',
+            'format',
+            get_string('backup_format', 'local_devassist'),
+            array_combine($formats, $formats)
+        );
         $mform->addHelpButton('format', 'backup_format', 'local_devassist');
 
         $mform->addElement('text', 'chunksize', get_string('chunksize', 'local_devassist'));
@@ -77,9 +81,12 @@ class backup extends \moodleform {
         $mform->setDefault('ignoredfileareas', $backer->get_excluded_fileareas(true));
         $mform->setAdvanced('ignoredfileareas');
 
-        $mform->addElement('static', 'instruction',
-                            get_string('instruction', 'local_devassist'),
-                            get_string('backup_instruction', 'local_devassist'));
+        $mform->addElement(
+            'static',
+            'instruction',
+            get_string('instruction', 'local_devassist'),
+            get_string('backup_instruction', 'local_devassist')
+        );
         $mform->closeHeaderBefore('instruction');
 
         $listlink = self::print_backup_list_link(true);

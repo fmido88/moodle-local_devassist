@@ -82,8 +82,10 @@ class backup_set {
             if (count($parts) === 1) {
                 break;
             }
-            if (!preg_match(self::PATTERN, (string)$name, $match) || $match[3] === ''
-                    || (int)$match[3] !== $expected++ || ($prefix ??= "{$match[1]}_{$match[2]}") !== "{$match[1]}_{$match[2]}") {
+            if (
+                !preg_match(self::PATTERN, (string)$name, $match) || $match[3] === ''
+                    || (int)$match[3] !== $expected++ || ($prefix ??= "{$match[1]}_{$match[2]}") !== "{$match[1]}_{$match[2]}"
+            ) {
                 throw new \UnexpectedValueException("A part is missing or does not belong here: $name");
             }
         }

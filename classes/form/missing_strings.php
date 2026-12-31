@@ -22,7 +22,7 @@ use local_devassist\common;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
-require_once($CFG->libdir."/formslib.php");
+require_once($CFG->libdir . "/formslib.php");
 /**
  * Class lang_sorter form
  *
@@ -59,8 +59,10 @@ class missing_strings extends \moodleform {
             $fullcomponent = $type . "_" . $component;
         }
 
-        if (!empty($fullcomponent)
-            && (\core_component::get_component_directory($fullcomponent) === null)) {
+        if (
+            !empty($fullcomponent)
+            && (\core_component::get_component_directory($fullcomponent) === null)
+        ) {
             debugging("Component $fullcomponent not exist...");
             $fullcomponent = null;
         }
@@ -122,15 +124,18 @@ class missing_strings extends \moodleform {
 
         $strings = array_unique($strings);
         foreach ($strings as $string) {
-            list($identifier, $component) = explode('///', $string, 2);
+            [$identifier, $component] = explode('///', $string, 2);
             $noteng = $this->lang !== 'en';
             if ($component === $this->fullcomponent) {
                 $mform->addElement('textarea', 'newstring__' . $identifier, $identifier, ['size' => 100]);
                 $mform->setType('newstring__' . $identifier, PARAM_CLEANHTML);
                 if ($noteng) {
-                    $mform->addElement('static', $identifier . "__en",
-                                        $identifier . "__en",
-                                        new \lang_string($identifier, $component, null, 'en'));
+                    $mform->addElement(
+                        'static',
+                        $identifier . "__en",
+                        $identifier . "__en",
+                        new \lang_string($identifier, $component, null, 'en')
+                    );
                 }
             } else {
                 $a = [
@@ -139,7 +144,7 @@ class missing_strings extends \moodleform {
                     'currentcomponent' => $this->fullcomponent,
                 ];
                 $warn = get_string('othercomponentmissingstring', 'local_devassist', $a);
-                $mform->addElement('static', $identifier.'__'.$component, $identifier, $warn);
+                $mform->addElement('static', $identifier . '__' . $component, $identifier, $warn);
             }
         }
 

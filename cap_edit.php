@@ -112,28 +112,43 @@ $field = function (string $label, string $control): string {
 
 // One row, copied by the script for every capability.
 $row = html_writer::start_div('card card-body mb-3', ['data-region' => 'capability']);
-$row .= $field(get_string('capname', 'local_devassist'), s($editor->prefix()) . ' ' . html_writer::empty_tag('input',
-    ['type' => 'text', 'data-field' => 'name', 'class' => 'form-control d-inline-block w-auto', 'pattern' => '[a-z0-9_]*']));
+$row .= $field(get_string('capname', 'local_devassist'), s($editor->prefix()) . ' ' . html_writer::empty_tag(
+    'input',
+    ['type' => 'text', 'data-field' => 'name', 'class' => 'form-control d-inline-block w-auto', 'pattern' => '[a-z0-9_]*']
+));
 $row .= $field(get_string('captype', 'local_devassist'), html_writer::tag('select', $options([
     'read' => get_string('read', 'local_devassist'),
     'write' => get_string('write', 'local_devassist'),
 ]), ['data-field' => 'captype', 'class' => 'custom-select form-select w-auto']));
-$row .= $field(get_string('contextlevel', 'local_devassist'), html_writer::tag('select', $options($levels),
-    ['data-field' => 'contextlevel', 'class' => 'custom-select form-select w-auto']));
+$row .= $field(get_string('contextlevel', 'local_devassist'), html_writer::tag(
+    'select',
+    $options($levels),
+    ['data-field' => 'contextlevel', 'class' => 'custom-select form-select w-auto']
+));
 $checks = '';
 foreach ($risks as $value => $label) {
-    $checks .= html_writer::tag('label', html_writer::empty_tag('input',
-        ['type' => 'checkbox', 'data-risk' => $value]) . ' ' . s($label), ['class' => 'mr-3 me-3']);
+    $checks .= html_writer::tag('label', html_writer::empty_tag(
+        'input',
+        ['type' => 'checkbox', 'data-risk' => $value]
+    ) . ' ' . s($label), ['class' => 'mr-3 me-3']);
 }
 $row .= html_writer::div(s(get_string('riskbitunmask', 'local_devassist')) . '<br>' . $checks, 'mb-2');
 foreach (array_keys(get_role_archetypes()) as $archetype) {
-    $row .= $field($archetype, html_writer::tag('select', $options($permissions),
-        ['data-archetype' => $archetype, 'class' => 'custom-select form-select custom-select-sm form-select-sm w-auto']));
+    $row .= $field($archetype, html_writer::tag(
+        'select',
+        $options($permissions),
+        ['data-archetype' => $archetype, 'class' => 'custom-select form-select custom-select-sm form-select-sm w-auto']
+    ));
 }
-$row .= $field(get_string('clonepermissionsfrom', 'local_devassist'), html_writer::empty_tag('input',
-    ['type' => 'text', 'data-field' => 'clonefrom', 'list' => 'devassist-caps', 'class' => 'form-control w-50']));
-$row .= html_writer::tag('button', get_string('delete'),
-    ['type' => 'button', 'class' => 'btn btn-outline-danger align-self-start', 'data-action' => 'delete']);
+$row .= $field(get_string('clonepermissionsfrom', 'local_devassist'), html_writer::empty_tag(
+    'input',
+    ['type' => 'text', 'data-field' => 'clonefrom', 'list' => 'devassist-caps', 'class' => 'form-control w-50']
+));
+$row .= html_writer::tag(
+    'button',
+    get_string('delete'),
+    ['type' => 'button', 'class' => 'btn btn-outline-danger align-self-start', 'data-action' => 'delete']
+);
 $row .= html_writer::end_div();
 
 echo $OUTPUT->header();
@@ -159,13 +174,21 @@ foreach ($posted as $name => $value) {
     $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
 }
 $form .= html_writer::div('', '', ['data-region' => 'rows']);
-$form .= html_writer::tag('button', get_string('addmore', 'local_devassist'),
-    ['type' => 'button', 'class' => 'btn btn-secondary', 'data-action' => 'add']);
-$form .= ' ' . html_writer::tag('button', get_string('undodelete', 'local_devassist'),
-    ['type' => 'button', 'class' => 'btn btn-link', 'data-action' => 'undo', 'hidden' => 'hidden']);
+$form .= html_writer::tag(
+    'button',
+    get_string('addmore', 'local_devassist'),
+    ['type' => 'button', 'class' => 'btn btn-secondary', 'data-action' => 'add']
+);
+$form .= ' ' . html_writer::tag(
+    'button',
+    get_string('undodelete', 'local_devassist'),
+    ['type' => 'button', 'class' => 'btn btn-link', 'data-action' => 'undo', 'hidden' => 'hidden']
+);
 $form .= change_page::bump_field();
-$form .= ' ' . html_writer::empty_tag('input',
-    ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('showchanges', 'local_devassist')]);
+$form .= ' ' . html_writer::empty_tag(
+    'input',
+    ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('showchanges', 'local_devassist')]
+);
 $form .= ' ' . html_writer::link($url, get_string('cancel'), ['class' => 'btn btn-link']);
 echo html_writer::tag('form', $form, ['method' => 'post', 'action' => $url->out(false), 'id' => 'devassist-caps-form']);
 

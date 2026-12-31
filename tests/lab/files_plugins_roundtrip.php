@@ -63,6 +63,9 @@ remove_dir($work, true);
 
 /**
  * Print the result of one check.
+ *
+ * @param string $what what was checked.
+ * @param bool $ok whether it passed.
  */
 function check(string $what, bool $ok): void {
     echo ($ok ? 'PASS ' : 'FAIL ') . $what . PHP_EOL;
@@ -70,6 +73,11 @@ function check(string $what, bool $ok): void {
 
 /**
  * Run a backup and move its files away.
+ *
+ * @param backup_base $backup the backup to run.
+ * @param string $thing what is backed up.
+ * @param string $format archive format.
+ * @return array paths of the backup files.
  */
 function run_backup(backup_base $backup, string $thing, string $format): array {
     global $work;
@@ -89,6 +97,9 @@ function run_backup(backup_base $backup, string $thing, string $format): array {
 
 /**
  * Extract backup files as the restore page does.
+ *
+ * @param restore_base $restorer the restore to run.
+ * @param array $files paths of the backup files.
  */
 function run_restore(restore_base $restorer, array $files): void {
     $restorer->set_source($files);
@@ -129,8 +140,10 @@ foreach ([0, 1] as $bundle) {
 
         try {
             $chunks = run_backup(new backup_files(false), 'files', $format);
-            check("files $label backup made " . count($chunks) . ' file(s): ' . implode(' ', array_keys($chunks)),
-                $bundle ? count($chunks) === 1 : count($chunks) > 1);
+            check(
+                "files $label backup made " . count($chunks) . ' file(s): ' . implode(' ', array_keys($chunks)),
+                $bundle ? count($chunks) === 1 : count($chunks) > 1
+            );
             check("files $label pool untouched by the backup", file_get_contents($path($big)) === $big);
             unlink($path($big));
             unlink($path($text));

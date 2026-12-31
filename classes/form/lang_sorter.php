@@ -15,12 +15,13 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_devassist\form;
+
 use core_plugin_manager;
 use local_devassist\common;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
-require_once($CFG->libdir."/formslib.php");
+require_once($CFG->libdir . "/formslib.php");
 /**
  * Class lang_sorter form
  *

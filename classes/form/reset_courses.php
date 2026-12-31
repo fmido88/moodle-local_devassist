@@ -81,17 +81,22 @@ class reset_courses extends \course_reset_form {
             'multiple' => 1,
             'size' => min(count($roles), 10),
         ];
-        $unenrolroles = $mform->createElement('select', 'unenrol_users',
-                                            get_string('unenrolroleusers', 'enrol'), $roles, $attributes);
+        $unenrolroles = $mform->createElement(
+            'select',
+            'unenrol_users',
+            get_string('unenrolroleusers', 'enrol'),
+            $roles,
+            $attributes
+        );
         $mform->insertElementBefore($unenrolroles, 'rolesdelete');
 
         $unsupportedmods = [];
-        if ($allmods = $DB->get_records('modules') ) {
+        if ($allmods = $DB->get_records('modules')) {
             foreach ($allmods as $mod) {
                 $modname = $mod->name;
-                $modfile = $CFG->dirroot."/mod/$modname/lib.php";
-                $modresetcourseformdefinition = $modname.'_reset_course_form_definition';
-                $modresetuserdata = $modname.'_reset_userdata';
+                $modfile = $CFG->dirroot . "/mod/$modname/lib.php";
+                $modresetcourseformdefinition = $modname . '_reset_course_form_definition';
+                $modresetuserdata = $modname . '_reset_userdata';
                 if (file_exists($modfile)) {
                     if ($DB->count_records($modname, ['course' => $COURSE->id])) {
                         continue; // Already added in parent definition.
@@ -106,7 +111,7 @@ class reset_courses extends \course_reset_form {
                         $unsupportedmods[] = $mod;
                     }
                 } else {
-                    debugging('Missing lib.php in '.$modname.' module');
+                    debugging('Missing lib.php in ' . $modname . ' module');
                 }
             }
         }
@@ -116,7 +121,7 @@ class reset_courses extends \course_reset_form {
             $mform->addElement('header', 'unsupportedheader', get_string('resetnotimplemented'));
             $mform->addElement('static', 'unsupportedinfo', get_string('resetnotimplementedinfo'));
             foreach ($unsupportedmods as $mod) {
-                $mform->addElement('static', 'unsup'.$mod->name, get_string('modulenameplural', $mod->name));
+                $mform->addElement('static', 'unsup' . $mod->name, get_string('modulenameplural', $mod->name));
             }
         }
 

@@ -188,8 +188,13 @@ class restore_database_tables extends restore_base {
      * @param bool $json false for csv files, which cannot tell null from an empty string.
      * @return array
      */
-    protected function parse_record(array $row, array $columns, array $tablecolumns,
-            ReflectionMethod $normalise, bool $json): array {
+    protected function parse_record(
+        array $row,
+        array $columns,
+        array $tablecolumns,
+        ReflectionMethod $normalise,
+        bool $json
+    ): array {
         global $DB;
         $record = [];
 

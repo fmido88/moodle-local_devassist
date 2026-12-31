@@ -70,7 +70,7 @@ abstract class restore_base extends backup_restore_base {
     /**
      * Set the backup files to restore from, must be called before process().
      *
-     * @param array<string, string> $source paths keyed by file name.
+     * @param string[] $source paths keyed by file name.
      */
     public function set_source(array $source): void {
         $this->source = $source;

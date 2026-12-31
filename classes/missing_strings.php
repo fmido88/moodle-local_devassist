@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 namespace local_devassist;
+
 use core_plugin_manager;
 use core_string_manager;
 
@@ -93,7 +94,7 @@ class missing_strings {
     public function __construct($component, $lang = 'en', ?string $rootpath = null) {
 
         $this->component = clean_param($component, PARAM_COMPONENT);
-        list($this->type, $this->plugin) = explode('_', $this->component, 2);
+        [$this->type, $this->plugin] = explode('_', $this->component, 2);
 
         $this->lang = $lang;
         if ($rootpath === null) {
@@ -114,7 +115,7 @@ class missing_strings {
             'privacy'  => "/classes/privacy/provider.php",
         ];
 
-        $this->special = array_map(function($entry)  {
+        $this->special = array_map(function ($entry) {
             return "{$this->rootpath}{$entry}";
         }, $special);
 
@@ -268,7 +269,7 @@ class missing_strings {
             // Make sure this is an php file.
             switch ($ext) {
                 case 'php':
-                    return match($source) {
+                    return match ($source) {
                         $this->special['access']   => $this->look_for_access_strings($source),
                         $this->special['caches']   => $this->look_for_cache_def($source),
                         $this->special['messages'] => $this->look_for_msg_providers($source),
@@ -288,9 +289,11 @@ class missing_strings {
         $dir = dir($source);
         while (false !== ($entry = $dir->read())) {
             // Skip pointers and third party libraries.
-            if ($entry == '.' || $entry == '..' || $this->exclude("$source/$entry")
+            if (
+                $entry == '.' || $entry == '..' || $this->exclude("$source/$entry")
                     || in_array($entry, ['.git', 'node_modules', 'vendor', 'tests'])
-                    || ($entry === 'build' && basename($source) === 'amd')) {
+                    || ($entry === 'build' && basename($source) === 'amd')
+            ) {
                 continue;
             }
 

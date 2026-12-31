@@ -33,7 +33,7 @@ class reset_courses extends adhoc_task {
      */
     public function execute() {
 
-        $trace = new text_progress_trace;
+        $trace = new text_progress_trace();
         $data = (object)$this->get_custom_data();
 
         $componentstr = get_string('resetcomponent');
