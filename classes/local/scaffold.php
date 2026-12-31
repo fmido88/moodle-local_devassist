@@ -91,7 +91,8 @@ class scaffold {
                 continue;
             }
             $files = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator("$directory/$namespace", \FilesystemIterator::SKIP_DOTS));
+                new \RecursiveDirectoryIterator("$directory/$namespace", \FilesystemIterator::SKIP_DOTS)
+            );
             foreach ($files as $file) {
                 if ($file->getExtension() === 'php') {
                     $relative = substr($file->getPathname(), strlen("$directory/"), -4);
@@ -499,8 +500,11 @@ CODE);
         }
         // The class must be the last thing of the file, so its last brace is where the method goes.
         $code = array_values(array_filter(PhpToken::tokenize($content), fn($token) => !$token->isIgnorable()));
-        $classes = array_filter($code, fn($token, $i) => $token->is(T_CLASS) && !($code[$i - 1] ?? null)?->is(T_DOUBLE_COLON),
-            ARRAY_FILTER_USE_BOTH);
+        $classes = array_filter(
+            $code,
+            fn($token, $i) => $token->is(T_CLASS) && !($code[$i - 1] ?? null)?->is(T_DOUBLE_COLON),
+            ARRAY_FILTER_USE_BOTH
+        );
         $last = end($code);
         if (count($classes) !== 1 || !$last || $last->text !== '}') {
             throw new moodle_exception('notoneclass', 'local_devassist', '', $file);

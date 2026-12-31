@@ -46,6 +46,8 @@ foreach (tool_list::development() as $section => $tools) {
     echo tool_list::render($tools);
 }
 
-echo html_writer::link(new moodle_url('/admin/settings.php', ['section' => 'local_devassist_settings']),
-    get_string('devassist_settings', 'local_devassist'));
+echo html_writer::link(
+    new moodle_url('/admin/settings.php', ['section' => 'local_devassist_settings']),
+    get_string('devassist_settings', 'local_devassist')
+);
 echo $OUTPUT->footer();

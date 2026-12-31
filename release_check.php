@@ -66,8 +66,11 @@ if ($component !== '' && ($root = core_component::get_component_directory($compo
     }
 
     if (!core_plugin_manager::instance()->get_plugin_info($component)->is_standard()) {
-        echo $OUTPUT->single_button(new moodle_url('/local/devassist/releasezip.php', ['component' => $component]),
-            get_string('release_zip', 'local_devassist'), 'post');
+        echo $OUTPUT->single_button(
+            new moodle_url('/local/devassist/releasezip.php', ['component' => $component]),
+            get_string('release_zip', 'local_devassist'),
+            'post'
+        );
     }
 
     // The code checkers have their own pages, when they are installed.

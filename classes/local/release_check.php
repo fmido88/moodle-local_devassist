@@ -71,8 +71,10 @@ class release_check {
     protected function check_savepoints(): void {
         $upgrade = "{$this->root}/db/upgrade.php";
         $version = "{$this->root}/version.php";
-        if (!is_file($upgrade) || !is_file($version)
-                || !preg_match('/\$plugin->version\s*=\s*([\d.]+)/', php_strip_whitespace($version), $current)) {
+        if (
+            !is_file($upgrade) || !is_file($version)
+                || !preg_match('/\$plugin->version\s*=\s*([\d.]+)/', php_strip_whitespace($version), $current)
+        ) {
             return;
         }
         $code = php_strip_whitespace($upgrade);

@@ -256,9 +256,11 @@ class db_file {
     protected function verify(string $old, string $new, int $count): string {
         $before = $this->parsed($old);
         $after = $this->parse($new);
-        if ($after === null || count($after['entries']) !== $count
+        if (
+            $after === null || count($after['entries']) !== $count
                 || substr($old, 0, $before['open']) !== substr($new, 0, $after['open'])
-                || substr($old, $before['close']) !== substr($new, $after['close'])) {
+                || substr($old, $before['close']) !== substr($new, $after['close'])
+        ) {
             throw new UnexpectedValueException('This code is not one entry of the array');
         }
         return $new;

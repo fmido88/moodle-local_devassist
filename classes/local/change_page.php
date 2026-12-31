@@ -56,8 +56,11 @@ class change_page {
         foreach ($hidden + ['sesskey' => sesskey()] as $name => $value) {
             $html .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
         }
-        return html_writer::tag('form', $html . $inner,
-            ['method' => 'post', 'action' => $url->out(false), 'class' => 'card card-body mb-3']);
+        return html_writer::tag(
+            'form',
+            $html . $inner,
+            ['method' => 'post', 'action' => $url->out(false), 'class' => 'card card-body mb-3']
+        );
     }
 
     /**
@@ -109,8 +112,10 @@ class change_page {
         foreach ($texts as $name => $value) {
             $inner .= html_writer::tag('textarea', "\n" . s($value), ['name' => $name, 'class' => 'd-none']);
         }
-        $inner .= html_writer::empty_tag('input',
-            ['type' => 'submit', 'value' => get_string('savechanges'), 'class' => 'btn btn-danger']);
+        $inner .= html_writer::empty_tag(
+            'input',
+            ['type' => 'submit', 'value' => get_string('savechanges'), 'class' => 'btn btn-danger']
+        );
         $hidden += ['action' => 'save', 'fingerprint' => $changes->fingerprint()];
         return $output . self::form($url, $hidden, $inner);
     }

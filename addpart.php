@@ -98,9 +98,11 @@ echo $OUTPUT->heading($component, 3);
 echo html_writer::link($base, get_string('otherplugin', 'local_devassist'), ['class' => 'd-block mb-2']);
 $links = [];
 foreach (array_keys(scaffold::KINDS) as $other) {
-    $links[] = html_writer::link(new moodle_url($base, ['component' => $component, 'kind' => $other]),
+    $links[] = html_writer::link(
+        new moodle_url($base, ['component' => $component, 'kind' => $other]),
         get_string("add_$other", 'local_devassist'),
-        ['class' => 'btn me-2 mr-2 mb-2 ' . ($other === $kind ? 'btn-primary' : 'btn-secondary')]);
+        ['class' => 'btn me-2 mr-2 mb-2 ' . ($other === $kind ? 'btn-primary' : 'btn-secondary')]
+    );
 }
 echo html_writer::div(implode('', $links));
 
@@ -126,15 +128,23 @@ $input = function (string $field, string $label, string $value, array $choices =
         }
         $list = html_writer::tag('datalist', $list, ['id' => "devassist-$field"]);
     }
-    $inner .= html_writer::tag('label', s($label) . html_writer::empty_tag('input', $attributes) . $list,
-        ['class' => 'd-block mb-2']);
+    $inner .= html_writer::tag(
+        'label',
+        s($label) . html_writer::empty_tag('input', $attributes) . $list,
+        ['class' => 'd-block mb-2']
+    );
 };
 if (in_array('callback', $fields)) {
     [$type] = core_component::normalize_component($component);
     $options = array_keys(lib_callbacks::for_type($type));
     $inner .= html_writer::tag('label', get_string('field_callback', 'local_devassist')
-        . html_writer::select(array_combine($options, $options), 'callback', $callback, false,
-            ['class' => 'custom-select form-select']), ['class' => 'd-block mb-2']);
+        . html_writer::select(
+            array_combine($options, $options),
+            'callback',
+            $callback,
+            false,
+            ['class' => 'custom-select form-select']
+        ), ['class' => 'd-block mb-2']);
 }
 if (in_array('name', $fields)) {
     $input('name', get_string("field_name_$kind", 'local_devassist'), $name);
@@ -147,7 +157,10 @@ if (in_array('target', $fields)) {
 if ($kind !== 'upgradestep') {
     $inner .= change_page::bump_field();
 }
-$inner .= html_writer::tag('button', get_string('showchanges', 'local_devassist'),
-    ['type' => 'submit', 'class' => 'btn btn-primary']);
+$inner .= html_writer::tag(
+    'button',
+    get_string('showchanges', 'local_devassist'),
+    ['type' => 'submit', 'class' => 'btn btn-primary']
+);
 echo change_page::form($url, ['action' => 'preview', 'component' => $component, 'kind' => $kind], $inner);
 echo $OUTPUT->footer();

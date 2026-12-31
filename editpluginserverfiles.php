@@ -98,11 +98,18 @@ if (!$files) {
 }
 
 echo $OUTPUT->heading($component, 3);
-echo html_writer::link(new moodle_url('/local/devassist/editpluginserverfiles.php'),
-    get_string('otherplugin', 'local_devassist'), ['class' => 'd-block mb-2']);
+echo html_writer::link(
+    new moodle_url('/local/devassist/editpluginserverfiles.php'),
+    get_string('otherplugin', 'local_devassist'),
+    ['class' => 'd-block mb-2']
+);
 $options = array_combine($files->files(), $files->files());
-$select = new single_select(new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $component]),
-    'file', $options, $file);
+$select = new single_select(
+    new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $component]),
+    'file',
+    $options,
+    $file
+);
 $select->set_label(get_string('file'));
 echo $OUTPUT->render($select);
 

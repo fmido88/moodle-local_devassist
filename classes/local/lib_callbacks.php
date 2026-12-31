@@ -85,20 +85,33 @@ CODE;
 
         return [
             'pluginfile' => [[], ['block'], $pluginfile],
-            'extend_navigation' => [['local'], [], $node('Add to the navigation.',
-                " * @param global_navigation \$navigation\n", 'global_navigation $navigation')],
-            'extend_settings_navigation' => [['local'], [], $node('Add to the settings menu.',
+            'extend_navigation' => [['local'], [], $node(
+                'Add to the navigation.',
+                " * @param global_navigation \$navigation\n",
+                'global_navigation $navigation'
+            )],
+            'extend_settings_navigation' => [['local'], [], $node(
+                'Add to the settings menu.',
                 " * @param settings_navigation \$navigation\n * @param context \$context\n",
-                'settings_navigation $navigation, context $context')],
-            'extend_navigation_course' => [[], [], $node('Add to the menu of a course.', $course,
-                'navigation_node $node, stdClass $course, context $context')],
-            'extend_navigation_frontpage' => [[], [], $node('Add to the menu of the front page.', $course,
-                'navigation_node $node, stdClass $course, context $context')],
+                'settings_navigation $navigation, context $context'
+            )],
+            'extend_navigation_course' => [[], [], $node(
+                'Add to the menu of a course.',
+                $course,
+                'navigation_node $node, stdClass $course, context $context'
+            )],
+            'extend_navigation_frontpage' => [[], [], $node(
+                'Add to the menu of the front page.',
+                $course,
+                'navigation_node $node, stdClass $course, context $context'
+            )],
             'extend_navigation_user' => [[], ['report'], $node('Add to the menu of a user.', $user, $userargs)],
             'extend_navigation_user_settings' => [[], [], $node('Add to the preferences of a user.', $user, $userargs)],
-            'extend_navigation_category_settings' => [[], [], $node('Add to the menu of a course category.',
+            'extend_navigation_category_settings' => [[], [], $node(
+                'Add to the menu of a course category.',
                 " * @param navigation_node \$node\n * @param context_coursecat \$context\n",
-                'navigation_node $node, context_coursecat $context')],
+                'navigation_node $node, context_coursecat $context'
+            )],
             'myprofile_navigation' => [[], [], <<<'CODE'
 /**
  * Add to the profile page of a user.

@@ -61,8 +61,10 @@ echo html_writer::link(new moodle_url('/local/devassist/plugin.php'), get_string
 // The tools, with this plugin already chosen.
 $tools = [
     'release_check' => new moodle_url('/local/devassist/release_check.php', ['component' => $component]),
-    'missing_lang_strings' => new moodle_url('/local/devassist/missing_strings.php',
-        ['fullcomponent' => $component, 'lang' => 'en']),
+    'missing_lang_strings' => new moodle_url(
+        '/local/devassist/missing_strings.php',
+        ['fullcomponent' => $component, 'lang' => 'en']
+    ),
 ];
 if ($additional && common::code_tools_allowed()) {
     $tools['editpluginserverfiles'] = new moodle_url('/local/devassist/editpluginserverfiles.php', ['component' => $component]);
@@ -72,8 +74,11 @@ if ($additional && common::code_tools_allowed()) {
 }
 $links = [];
 foreach ($tools as $identifier => $link) {
-    $links[] = html_writer::link($link, get_string($identifier, 'local_devassist'),
-        ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+    $links[] = html_writer::link(
+        $link,
+        get_string($identifier, 'local_devassist'),
+        ['class' => 'btn btn-secondary me-2 mr-2 mb-2']
+    );
 }
 // The code checkers, when installed, open on the folder of this plugin.
 $folder = ltrim(str_replace('\\', '/', substr($root, strlen($CFG->dirroot))), '/');
@@ -87,12 +92,18 @@ foreach ($others as $other => $link) {
         $links[] = html_writer::link($link, get_string('pluginname', $other), ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
     }
 }
-$links[] = html_writer::link(new moodle_url('/admin/purgecaches.php'), get_string('purgecaches', 'admin'),
-    ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+$links[] = html_writer::link(
+    new moodle_url('/admin/purgecaches.php'),
+    get_string('purgecaches', 'admin'),
+    ['class' => 'btn btn-secondary me-2 mr-2 mb-2']
+);
 echo html_writer::div(implode('', $links), 'my-3');
 if ($additional) {
-    echo $OUTPUT->single_button(new moodle_url('/local/devassist/releasezip.php', ['component' => $component]),
-        get_string('release_zip', 'local_devassist'), 'post');
+    echo $OUTPUT->single_button(
+        new moodle_url('/local/devassist/releasezip.php', ['component' => $component]),
+        get_string('release_zip', 'local_devassist'),
+        'post'
+    );
 }
 
 echo $OUTPUT->heading(get_string('testcommands', 'local_devassist'), 4);

@@ -106,15 +106,20 @@ echo $OUTPUT->heading($component, 3);
 echo html_writer::link($base, get_string('otherplugin', 'local_devassist'), ['class' => 'd-block mb-2']);
 $links = [];
 foreach (db_file::KINDS as $name => [$path]) {
-    $links[] = html_writer::link(new moodle_url($base, ['component' => $component, 'kind' => $name]),
+    $links[] = html_writer::link(
+        new moodle_url($base, ['component' => $component, 'kind' => $name]),
         "$path: " . get_string("kind_$name", 'local_devassist'),
-        ['class' => 'btn me-2 mr-2 mb-2 ' . ($name === $kind ? 'btn-primary' : 'btn-secondary')]);
+        ['class' => 'btn me-2 mr-2 mb-2 ' . ($name === $kind ? 'btn-primary' : 'btn-secondary')]
+    );
 }
 foreach (['cap_edit.php' => 'db/access.php', 'editpluginserverfiles.php' => 'db/install.xml'] as $page => $path) {
     $params = ['component' => $component] + ($page === 'cap_edit.php' ? [] : ['file' => $path]);
     if ($page === 'cap_edit.php' || $files->exists($path)) {
-        $links[] = html_writer::link(new moodle_url("/local/devassist/$page", $params), $path,
-            ['class' => 'btn btn-secondary me-2 mr-2 mb-2']);
+        $links[] = html_writer::link(
+            new moodle_url("/local/devassist/$page", $params),
+            $path,
+            ['class' => 'btn btn-secondary me-2 mr-2 mb-2']
+        );
     }
 }
 echo html_writer::div(implode('', $links));
@@ -129,8 +134,10 @@ if ($changes) {
 
 if ($content !== null && !$editor->editable($content)) {
     echo $OUTPUT->notification(get_string('notplainarray', 'local_devassist', '$' . $variable), 'warning');
-    echo html_writer::link(new moodle_url('/local/devassist/editpluginserverfiles.php',
-        ['component' => $component, 'file' => $file]), get_string('editpluginserverfiles', 'local_devassist'));
+    echo html_writer::link(new moodle_url(
+        '/local/devassist/editpluginserverfiles.php',
+        ['component' => $component, 'file' => $file]
+    ), get_string('editpluginserverfiles', 'local_devassist'));
     echo $OUTPUT->footer();
     die;
 }
@@ -139,10 +146,16 @@ $entries = $content === null || !preg_match('/\$' . $variable . '\b/', $content)
 foreach ($entries as $i => $entry) {
     $form = change_page::code_field($entry)
         . change_page::bump_field()
-        . html_writer::tag('button', get_string('showchanges', 'local_devassist'),
-            ['type' => 'submit', 'name' => 'op', 'value' => 'replace', 'class' => 'btn btn-primary me-2 mr-2'])
-        . html_writer::tag('button', get_string('delete'),
-            ['type' => 'submit', 'name' => 'op', 'value' => 'delete', 'class' => 'btn btn-outline-danger']);
+        . html_writer::tag(
+            'button',
+            get_string('showchanges', 'local_devassist'),
+            ['type' => 'submit', 'name' => 'op', 'value' => 'replace', 'class' => 'btn btn-primary me-2 mr-2']
+        )
+        . html_writer::tag(
+            'button',
+            get_string('delete'),
+            ['type' => 'submit', 'name' => 'op', 'value' => 'delete', 'class' => 'btn btn-outline-danger']
+        );
     echo change_page::form($url, ['action' => 'preview', 'component' => $component, 'kind' => $kind, 'index' => $i], $form);
 }
 if (!$entries) {
@@ -152,8 +165,11 @@ if (!$entries) {
 echo $OUTPUT->heading(get_string('addentry', 'local_devassist'), 4);
 $form = change_page::code_field(change_page::example($kind, $component))
     . change_page::bump_field()
-    . html_writer::tag('button', get_string('showchanges', 'local_devassist'),
-        ['type' => 'submit', 'name' => 'op', 'value' => 'append', 'class' => 'btn btn-primary']);
+    . html_writer::tag(
+        'button',
+        get_string('showchanges', 'local_devassist'),
+        ['type' => 'submit', 'name' => 'op', 'value' => 'append', 'class' => 'btn btn-primary']
+    );
 echo change_page::form($url, ['action' => 'preview', 'component' => $component, 'kind' => $kind], $form);
 
 echo $OUTPUT->footer();

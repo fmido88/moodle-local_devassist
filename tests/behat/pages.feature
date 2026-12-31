@@ -78,6 +78,7 @@ Feature: Developer assistant pages
   @javascript
   Scenario: Add and delete a capability without reloading
     When I visit "/local/devassist/cap_edit.php?component=local_devassist"
+    And I press "Yes, I'm a developer and I know what I'm doing."
     And I press "Add more"
     Then "[data-region='capability']" "css_element" should exist
     When I click on "[data-action='delete']" "css_element"

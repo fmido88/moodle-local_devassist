@@ -106,8 +106,10 @@ class plugin_files {
             }
             if (is_dir($path)) {
                 array_push($files, ...$this->scan($path, $skip));
-            } else if (in_array(strtolower(pathinfo($entry, PATHINFO_EXTENSION)), self::EXTENSIONS)
-                    && filesize($path) <= self::MAX_SIZE) {
+            } else if (
+                in_array(strtolower(pathinfo($entry, PATHINFO_EXTENSION)), self::EXTENSIONS)
+                    && filesize($path) <= self::MAX_SIZE
+            ) {
                 $files[] = $relative;
             }
         }
