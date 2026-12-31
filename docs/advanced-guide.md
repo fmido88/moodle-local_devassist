@@ -19,7 +19,7 @@ The tools which run code, or write code and configuration files, need this line 
 $CFG->local_devassist_allowcodetools = true;
 ```
 
-A value stored in the database doesn't count, so these tools can't be switched on from a browser. **Add it on development sites only.** Anyone who can then log in as an administrator can run any code on your server.
+A value stored in the database doesn't count, so these tools can't be switched on from a browser. **Add it on development sites only.** Anyone who can then log in as an administrator can run any code on your server. The one exception is restoring files or plugins: add the line for the restore and remove it straight afterwards.
 
 The developer pages also need **Enable developer tools** turned on; restoring files and plugins needs only the line. The line unlocks: the file editor, the db file editors, the capability editor, **Add to a plugin**, the language sorter, **Evaluate a php code**, the multi-site tool, writing translation files, restoring files and plugins, and the error log lines on the plugin page.
 

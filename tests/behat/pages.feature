@@ -14,7 +14,7 @@ Feature: Developer assistant pages
     Given the following config values are set as admin:
       | devtoolsenabled | 0 | local_devassist |
     When I visit "/local/devassist/cap_edit.php"
-    Then I should see "Access to this page is denied"
+    Then I should see "This page is closed until"
 
   Scenario: Code tools are locked unless config.php allows them
     Given the following config values are set as admin:

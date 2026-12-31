@@ -74,7 +74,9 @@ $string['backup_plugins'] = 'Backup plugins';
 $string['backup_temporary'] = 'These copies are in the temporary folder, Moodle deletes them after some days. Download what you want to keep.';
 $string['backup_type'] = 'What to back up';
 $string['backup_type_help'] = 'Plugins: all additional plugins of this site.
+
 Database records: the rows of all tables, except the logs and sessions you can see under the advanced options.
+
 Files: the files stored by Moodle, except the file areas listed under the advanced options.';
 $string['backupfileslist'] = 'Backup files list';
 $string['backups'] = 'Backup plugins, files or database records.';
@@ -108,7 +110,7 @@ $string['check_string'] = 'Missing language string';
 $string['check_thirdparty'] = 'Listed in thirdpartylibs.xml but missing';
 $string['check_version'] = 'Not set in version.php';
 $string['chunksize'] = 'Size of each part';
-$string['chunksize_help'] = 'A backup larger than this size, in bytes, is split into several files. The default fits the upload limit of this site. Lower it if the site you will restore on accepts smaller uploads.';
+$string['chunksize_help'] = 'A backup larger than this is split into several files. Write a size such as 500M or 2G. The default fits the upload limit of this site. Lower it if the site you will restore on accepts smaller uploads.';
 $string['clonepermissionsfrom'] = 'Clone permission from:';
 $string['code'] = 'Code';
 $string['codetoolslocked'] = 'Tools which run or write code, including the restore of files and plugins, are locked on this site. On a development site only, add $CFG->local_devassist_allowcodetools = true; to config.php.';

@@ -75,7 +75,7 @@ For each step, open **Restore**, choose a copy in **Restore from** (or upload al
 
 ![The restore form](images/admin-restore-form.png)
 
-Restoring plugins and files writes into the site's folders, so those two need the developer unlock described in the [advanced guide](advanced-guide.md#unlocking-the-code-tools). Restoring database records doesn't.
+Restoring plugins and files writes into the site's folders, so those two need the [unlock line](advanced-guide.md#unlocking-the-code-tools) in `config.php`, even on a site which isn't for development. Add it on the target site just for the restore, and **remove it straight afterwards**. Restoring database records doesn't need it.
 
 ## Daily care
 
