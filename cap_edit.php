@@ -153,6 +153,7 @@ $row .= html_writer::end_div();
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('cap_edit_component', 'local_devassist', $component), 3);
+echo html_writer::div(get_string('cap_edit_hint', 'local_devassist'), 'form-text mb-2');
 if ($error !== '') {
     echo $OUTPUT->notification(s($error), 'error');
 }

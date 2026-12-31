@@ -55,6 +55,8 @@ class restore extends \moodleform {
             ['maxbytes' => 0, 'subdirs' => 0, 'maxfiles' => -1]
         );
         $mform->hideIf('archives', 'set', 'neq', '');
+        $mform->addHelpButton('set', 'restore_source', 'local_devassist');
+        $mform->addHelpButton('archives', 'restore_files_upload', 'local_devassist');
 
         $options = ['' => get_string('restore_auto', 'local_devassist')] + restore_base::get_options();
         $mform->addElement('select', 'type', get_string('restore_type', 'local_devassist'), $options);
@@ -62,6 +64,7 @@ class restore extends \moodleform {
 
         backup::add_maintenance_note($mform);
         $mform->addElement('checkbox', 'confirm', get_string('restore_confirm', 'local_devassist'));
+        $mform->addHelpButton('confirm', 'restore_confirm', 'local_devassist');
         $mform->addRule('confirm', null, 'required', null, 'client');
 
         $this->add_action_buttons(true, get_string('restore', 'local_devassist'));

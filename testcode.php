@@ -83,7 +83,7 @@ local_devassist_add_warning_message(true);
 
 $mform = new MoodleQuickForm('evaluate', 'post', $url, '', ['class' => 'full-width-labels']);
 
-$mform->addElement('textarea', 'code', 'Code');
+$mform->addElement('textarea', 'code', get_string('code', 'local_devassist'));
 
 if ($code) {
     $mform->setDefault('code', $code);
@@ -92,7 +92,7 @@ if ($code) {
 $mform->addElement('hidden', 'sesskey', sesskey());
 $mform->setType('sesskey', PARAM_ALPHANUM);
 
-$mform->addElement('submit', 'eval', 'Evaluate');
+$mform->addElement('submit', 'eval', get_string('evaluate', 'local_devassist'));
 
 $mform->display();
 

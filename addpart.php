@@ -88,6 +88,8 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('addpart', 'local_devassist'));
 local_devassist_add_warning_message(true);
 
+echo html_writer::div(get_string('addpart_hint', 'local_devassist'), 'form-text mb-2');
+
 if ($component === '') {
     $selector->display();
     echo $OUTPUT->footer();

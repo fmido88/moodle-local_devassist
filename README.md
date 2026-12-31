@@ -1,82 +1,47 @@
-# Developer  Assist #
+# Developer Assist (`local_devassist`)
 
-Developer Assistance provides several tools helping developers
+Back up and restore your Moodle site, and build plugins faster.
 
-- Language string sorter:
-    * Automatically sort lang-strings for selected plugin
-- Backup:
-    * Plugins: Create a backup of all additional plugins in your moodle installation and download it as a zip file.
-    * Database: Create a backup of your Moodle database records and download it as a zip file.
-    * Files: Create a backup of all files stored in moodle system and download it as a single zip file.
-- Restore:
-    * Restore plugins, database records and files that has been backed up by the same plugin in another moodle installation.
-- Bulk reset course.
-    * Rest courses in bulk from one page.
-- File manager:
-    * File manager for server files.
-- Missing language strings and local translation:
-    * Searching all php files for any missing lang strings and easily adding them to lang files.
-    * Also this tool is excellent to create local translation files for other languages.
-- Editing and Adding capability
-    * Easily add or edit capabilities in your plugin access.php file.
-- Advanced utilities for developer users
-    * Execute a php code from browser interface.
-    * Edit plugins files from browser interface.
+- **Backup and restore** additional plugins, database records and files.
+- **Add to a plugin:** observers, hook callbacks, tasks, web services, events, messages, caches, `lib.php` callbacks and more.
+- **Edit safely:** capability, db file and file editors which show every change before writing it.
+- **Check a plugin** before you release it, find missing language strings, and reset many courses at once.
 
-## Two pages ##
+![The Developing page](docs/images/admin-developing.png)
 
-Site administration > Development > Developer Assistant Tools has two links: _Backup and restore_, and _Developing_.
-The developing page opens a plugin at a glance, its release check and missing strings, editors for its files and db
-files, adding an observer, hook callback, task, web service, event, message, cache, lib.php callback, routed page,
-payment or privacy provider or upgrade step, and the developer tools of Moodle and other plugins which are installed.
-The file editor, the db file editors, the capability editor and the add page show every change before writing it,
-and keep copies of replaced files in dataroot. Nothing which is there is replaced by an added part.
+![Adding an event observer](docs/images/developer-add-observer.png)
 
-## Code tools are locked until config.php allows them ##
+## Guides
 
-The pages which run code or write code and configuration files (evaluate PHP, edit plugin files, capabilities,
-language strings, multi-site, and restoring files or plugins) need this line in config.php. Add it on development
-sites only, above the line which includes lib/setup.php:
+| Guide | For |
+|---|---|
+| [Site administrators](docs/admin-guide.md) | Installing, backup and restore |
+| [Advanced](docs/advanced-guide.md) | Developer tools, settings, command line, troubleshooting |
+| [Teachers](docs/user-guide.md) | Resetting several courses |
 
-    $CFG->local_devassist_allowcodetools = true;
+## Requirements
 
-A setting in the database does not count, so nobody can switch these tools on from a browser.
+- Moodle 5.2 or 5.3
+- Cron running
 
-## Installing via uploaded ZIP file ##
+## Install
 
-1. Log in to your Moodle site as an admin and go to _Site administration >
-   Plugins > Install plugins_.
-2. Upload the ZIP file with the plugin code. You should only be prompted to add
-   extra details if your plugin type is not automatically detected.
-3. Check the plugin validation report and finish the installation.
+Upload the ZIP file at *Site administration → Plugins → Install plugins*, or copy the folder to `public/local/devassist` and visit *Site administration → Notifications*.
 
-## Installing manually ##
+## Code tools are locked
 
-The plugin can be also installed by putting the contents of this directory to
+Tools which run or write code need this line in `config.php`, on **development sites only**:
 
-    {your/moodle/dirroot}/local/devassist
+```php
+$CFG->local_devassist_allowcodetools = true;
+```
 
-Afterwards, log in to your Moodle site as an admin and go to _Site administration >
-Notifications_ to complete the installation.
+See [unlocking the code tools](docs/advanced-guide.md#unlocking-the-code-tools).
 
-Alternatively, you can run
+## Privacy
 
-    $ php admin/cli/upgrade.php
+The plugin stores no personal data. Its backups are copies of your site's data: keep them safe. See [privacy](docs/advanced-guide.md#privacy).
 
-to complete the installation from the command line.
+## License
 
-## License ##
-
-2023 Your Name <you@example.com>
-
-This program is free software: you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free Software
-Foundation, either version 3 of the License, or (at your option) any later
-version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE.  See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with
-this program.  If not, see <https://www.gnu.org/licenses/>.
+GNU GPL v3 or later. Copyright Mohammad Farouk.

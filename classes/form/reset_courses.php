@@ -60,7 +60,7 @@ class reset_courses extends \course_reset_form {
             throw new \moodle_exception('nopermissiontoaccesspage');
         }
 
-        $select = $mform->addElement('select', 'courses', 'Courses', $options);
+        $select = $mform->addElement('select', 'courses', get_string('courses'), $options);
         $select->setMultiple(true);
         $mform->addRule('courses', get_string('required'), 'required', null, 'client');
 

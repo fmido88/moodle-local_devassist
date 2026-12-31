@@ -43,6 +43,7 @@ class lang_sorter extends \moodleform {
 
         $mform->addElement('checkbox', 'spaces', get_string('letters_spaces', 'local_devassist'));
         $mform->setDefault('spaces', 1);
+        $mform->addHelpButton('spaces', 'letters_spaces', 'local_devassist');
 
         $this->add_action_buttons(false);
     }

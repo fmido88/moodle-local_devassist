@@ -59,30 +59,23 @@ $string['add_webservice'] = 'Web service';
 $string['addentry'] = 'Add an entry';
 $string['addmore'] = 'Add more';
 $string['addpart'] = 'Add to a plugin';
+$string['addpart_hint'] = 'Choose what to add, fill the fields, then look at the changes. Nothing is written until you save.';
 $string['advancebackup'] = 'Advanced backup options';
 $string['alreadythere'] = '{$a} is already there, nothing was changed.';
-$string['backup_confirm'] = 'Your are about to create backup for the selected type of backup and download it as a zip file, this will take some time and get downloaded automatically after it.';
+$string['backup_confirm'] = 'This creates the backup you chose. Large sites take a long time. The files are offered for download when it finishes.';
 $string['backup_database_tables'] = 'Backup database records';
 $string['backup_file_warning'] = 'WARNING! This action will change the content of the file {$a} Make sure you have a backup from it';
 $string['backup_files'] = 'Backup files';
 $string['backup_format'] = 'Archive format';
 $string['backup_format_help'] = 'zip works everywhere. The tar formats make smaller files and take longer. Only formats this server can write are listed, and the server which restores needs the same one.';
 $string['backup_general_warning'] = 'WARNING! Please backup the plugin files before submitting the form as these actions may change some of its files content';
-$string['backup_instruction'] = 'If you use this backup and restore for migration, you should backup and restore all things but for upgrading you only need backing up plugins and restore it manually before upgrade script run.
-<br>In order to restore these data after migration you should do it in order:
-<br>1- install new moodle in the new location.
-<br>2- restore plugins
-<br>3- install these plugins by going to \admin\index.php
-<br>4- restore files
-<br>5- restore database records
-<br><br>This tool is still considered to be experimental so use it with cation.';
+$string['backup_instruction'] = 'To move a site, back up all three kinds: plugins, database records and files. Before an upgrade, a plugins backup is usually enough.<br>Backups of database records and files hold the personal data of your users. Keep them somewhere safe.<br><br>To restore on the new site, in this order:<br>1. Install the same Moodle version on the new server, and this plugin.<br>2. Restore plugins.<br>3. Install them from Site administration > Notifications.<br>4. Restore database records.<br>5. Restore files.<br><br>Restoring is experimental. Try it on a test copy first.';
 $string['backup_plugins'] = 'Backup plugins';
 $string['backup_temporary'] = 'These copies are in the temporary folder, Moodle deletes them after some days. Download what you want to keep.';
-$string['backup_type'] = 'What you want to backup?';
-$string['backup_type_help'] = 'Select what you want to backup:
-Plugins: backup all additional plugins in a single zip file.
-Database tables: All database tables except log store.
-Files: all moodle data saved files in the system except draft and assignment feedbacks.';
+$string['backup_type'] = 'What to back up';
+$string['backup_type_help'] = 'Plugins: all additional plugins of this site.
+Database records: the rows of all tables, except the logs and sessions you can see under the advanced options.
+Files: the files stored by Moodle, except the file areas listed under the advanced options.';
 $string['backupfileslist'] = 'Backup files list';
 $string['backups'] = 'Backup plugins, files or database records.';
 $string['backuptime'] = 'Backup time';
@@ -93,8 +86,9 @@ $string['bumpversion'] = 'Also raise the version number in version.php';
 $string['cannot_write_file'] = 'Error while try to write the lang file';
 $string['cap_edit'] = 'Edit capabilities on access.php file';
 $string['cap_edit_component'] = 'Edit capabilities for component ({$a})';
+$string['cap_edit_hint'] = 'Add, change or delete capabilities, then select Show changes. Nothing is written until you save.';
 $string['cap_edit_page'] = 'Add/Edit capability in access.php files';
-$string['capability_deprecation_warn'] = 'WARNING! This tool not edit or deprecate capabilities, and if the original file has a deprecated capability it may misbehave and you must re-edit it manually.';
+$string['capability_deprecation_warn'] = 'This tool does not deprecate capabilities. If db/access.php already has deprecated capabilities, check the result carefully and edit the file by hand if needed.';
 $string['capname'] = 'Capability name';
 $string['capno'] = 'Capability {$a}';
 $string['captype'] = 'Capability type';
@@ -113,17 +107,19 @@ $string['check_stale'] = 'JavaScript source changed since it was built';
 $string['check_string'] = 'Missing language string';
 $string['check_thirdparty'] = 'Listed in thirdpartylibs.xml but missing';
 $string['check_version'] = 'Not set in version.php';
-$string['chunksize'] = 'Chunk size';
-$string['chunksize_help'] = 'The max size of the output chunks (zip files) as if the backed up data exceeds this size it will divided into several files.';
+$string['chunksize'] = 'Size of each part';
+$string['chunksize_help'] = 'A backup larger than this size, in bytes, is split into several files. The default fits the upload limit of this site. Lower it if the site you will restore on accepts smaller uploads.';
 $string['clonepermissionsfrom'] = 'Clone permission from:';
+$string['code'] = 'Code';
 $string['codetoolslocked'] = 'Tools which run or write code, including the restore of files and plugins, are locked on this site. On a development site only, add $CFG->local_devassist_allowcodetools = true; to config.php.';
 $string['comparerestore'] = 'Compare and restore';
 $string['contextlevel'] = 'Context Level';
 $string['dbfiles'] = 'Edit the db files';
+$string['dbfiles_hint'] = 'Choose a db file, then change, delete or add one entry. You see the changes before anything is written.';
 $string['def_copyright'] = 'Default copyright for new files';
-$string['def_copyright_desc'] = 'If you left it empty the name of the editing user and email will be put by default.';
-$string['def_license'] = 'Default license for new file';
-$string['def_license_desc'] = 'leaving empty will use GNU GPL v3 by default';
+$string['def_copyright_desc'] = 'Written after the year in the header of files this plugin creates, for example "Example School, it@example.com". Leave it empty to use the name and email of the person who creates the file.';
+$string['def_license'] = 'Default license for new files';
+$string['def_license_desc'] = 'Written in the @license line of files this plugin creates. Leave it empty to use GNU GPL v3 or later.';
 $string['delete'] = 'Delete';
 $string['devassist_settings'] = 'Settings of Developer Assistant';
 $string['developerconfirmation'] = 'Are you a developer?';
@@ -138,16 +134,9 @@ $string['downloadfile'] = 'Download {$a}';
 $string['earliercopies'] = 'Earlier copies';
 $string['editpluginserverfiles'] = 'Edit plugin php files';
 $string['enabledevtools'] = 'Enable developer tools';
-$string['enabledevtools_desc'] = 'Enable the access to development pages, this must be enabled only if you are a developer and know the risks.<br />
-The developer tools available:
-<ul>
-<li>Language string sorter</li>
-<li>Search for missing language strings</li>
-<li>Edit access file</li>
-<li>Test a php code</li>
-<li>Edit plugins files</li>
-</ul>';
-$string['enabledevtools_error'] = 'Access to this page is denied untill developer tools option is enables in the plugin setting.';
+$string['enabledevtools_desc'] = 'Opens the pages which check plugins and help you write them. Keep it off unless you develop plugins on this site. Tools which run or write code also need the line $CFG->local_devassist_allowcodetools = true; in config.php, which you should add on development sites only. Backup, restore of database records and course reset work without this setting.';
+$string['enabledevtools_error'] = 'This page is closed until the setting "Enable developer tools" of Developer Assist is turned on.';
+$string['evaluate'] = 'Run the code';
 $string['evaluatephpcode'] = 'Evaluate a php code';
 $string['field_callback'] = 'Callback';
 $string['field_name_cache'] = 'Cache name';
@@ -169,19 +158,10 @@ $string['filenoteditable'] = 'This file cannot be edited here.';
 $string['filenotwritten'] = 'The file could not be written, so nothing was changed.';
 $string['filesaved'] = 'Saved {$a}. A copy of the old content was kept.';
 $string['filesize'] = 'File size';
-$string['ignoredfileareas'] = 'Ignored file areas';
-$string['ignoredfileareas_help'] = 'Write down the list of fileareas to be ignored (This should match that in both backups of db tables and files) each in separate line
-<br>each line contain:
-<br>component: required
-<br>filearea: optional
-<br>separated by ","
-<br><br>example:
-<br>user, icon
-<br>course, overviewfiles
-<br>local_myplugin, description
-<br>mod_page';
-$string['ignoredtables'] = 'Ignored database tables';
-$string['ignoredtables_help'] = 'Database tables to be ignored in the backup process.';
+$string['ignoredfileareas'] = 'File areas to leave out';
+$string['ignoredfileareas_help'] = 'One file area on each line: the component, then a comma and the file area if you mean only one area. Use the same list when you back up database records and files.<br><br>Examples:<br>user, draft<br>course, overviewfiles<br>mod_page';
+$string['ignoredtables'] = 'Database tables to leave out';
+$string['ignoredtables_help'] = 'These tables are not backed up. The default list holds logs and sessions, which are large and not needed on a new site.';
 $string['instruction'] = 'Instructions';
 $string['invalidname'] = 'Use lower case letters, digits and underscores, starting with a letter.';
 $string['keepediting'] = 'Keep editing';
@@ -195,8 +175,9 @@ $string['kind_tasks'] = 'scheduled tasks';
 $string['lang_file_skipped'] = 'Not changed, it has code between its strings or cannot be read: {$a}';
 $string['lang_sorter'] = 'Language strings sorter';
 $string['language'] = 'Language';
-$string['language_help'] = 'Select the language required to search the lang strings, WARNING you should search for the English language first';
-$string['letters_spaces'] = 'Add line spaces between different letters';
+$string['language_help'] = 'The language to check. Check English first, because other languages are compared with it.';
+$string['letters_spaces'] = 'Add a blank line between different first letters';
+$string['letters_spaces_help'] = 'Makes a long language file easier to read. Turn it off to keep one string directly after another.';
 $string['maintenance_warning'] = 'When the process started the site will enter the maintenance mode and will return after completion, the process may take a long time. Make sure to not interrupt the process by closing the window or refreshing it.';
 $string['missing_lang_strings'] = 'Search for missing language string and make a local translation';
 $string['missing_strings'] = 'Missing strings for component ({$a})';
@@ -247,7 +228,7 @@ $string['otherplugin'] = 'Choose another plugin';
 $string['plugin_backup_confirm'] = 'Your are about to create backup of all additional plugins and download it as a zip file, this will take some time and downloaded automatically after it.';
 $string['plugin_page'] = 'One plugin at a glance';
 $string['plugin_type'] = 'Plugin type';
-$string['pluginname'] = 'Developer  Assist';
+$string['pluginname'] = 'Developer Assist';
 $string['plugins_backup'] = 'Plugins backup';
 $string['postrequired'] = 'Send this from the form on its page.';
 $string['privacy:metadata'] = 'The Developer assist plugin does not store any personal data.';
@@ -262,19 +243,21 @@ $string['restore_badfile'] = 'The backup file of the table {$a} cannot be read. 
 $string['restore_badparts'] = 'The parts of the backup are not complete: {$a}';
 $string['restore_badzip'] = 'The uploaded archive cannot be extracted. Check that all chunks are uploaded in order.';
 $string['restore_confirm'] = 'I understand that this replaces data of this site';
+$string['restore_confirm_help'] = 'Restoring overwrites what the site has now and cannot be undone. Make a backup first.';
 $string['restore_database_tables'] = 'Restore database records';
-$string['restore_database_tables_help'] = 'In order to restore database records, the moodle installation should be new and has no records added already, if the table not exist it will not be restored as this tool restores records only.
-Cation: This is still experimental tool and must be used with cation, any existence record will be overridden.';
+$string['restore_database_tables_help'] = 'Restores the rows of the database. Use it on a new installation of the same Moodle version: each table in the backup is emptied and filled again, and tables which are not in the backup are renamed with _del. This is experimental.';
 $string['restore_files'] = 'Restore files';
-$string['restore_files_help'] = 'Restoring all files from a single zip file, this will not work until the database table files is restored first.';
+$string['restore_files_help'] = 'Restores the files stored by Moodle. Restore the database records first.';
 $string['restore_files_upload'] = 'Backup file or all of its parts';
-$string['restore_help'] = 'Restore files, plugins and database tables that is backed up by this plugin in another moodle installation.';
+$string['restore_files_upload_help'] = 'If the backup was split into parts, upload all of them together.';
+$string['restore_help'] = 'Restores plugins, database records or files from backups made by this plugin, on this site or another one.';
 $string['restore_notables'] = 'No table files were found in the uploaded archive.';
 $string['restore_plugins'] = 'Restore plugins';
-$string['restore_plugins_help'] = 'The plugins will be uploaded directly to the system files, if one of the plugins already exists it will be overridden which may case misbehave in some cases, so make sure that all plugins need to be restored is not installed in this installation.';
+$string['restore_plugins_help'] = 'Copies the plugins into the code folder of this site. A plugin which is already there is overwritten.';
 $string['restore_source'] = 'Restore from';
-$string['restore_type'] = 'What to restore?';
-$string['restore_type_help'] = 'Select what you want to restore and it should match ';
+$string['restore_source_help'] = 'Choose a backup which is still on this server, or upload its files.';
+$string['restore_type'] = 'What to restore';
+$string['restore_type_help'] = 'Leave it on automatic to read the kind from the file names. Choose it yourself only if the files were renamed. Restoring database records empties each table in the backup before filling it, and renames tables which are not in the backup.';
 $string['restore_unknowntype'] = 'The file names do not tell the kind of backup, choose it.';
 $string['restore_upload'] = 'Uploaded files';
 $string['restore_wrongtype'] = 'These files are another kind of backup than the chosen one.';
