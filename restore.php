@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-use local_devassist\local\restore\restore_base;
-
 /**
  * Restore page.
  *
@@ -23,6 +21,8 @@ use local_devassist\local\restore\restore_base;
  * @copyright  2025 Mohammad Farouk <phun.for.physics@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+use local_devassist\local\restore\restore_base;
 
 define('NO_OUTPUT_BUFFERING', true);
 
