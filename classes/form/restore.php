@@ -47,8 +47,13 @@ class restore extends \moodleform {
         }
         $mform->addElement('select', 'set', get_string('restore_source', 'local_devassist'), $sets);
 
-        $mform->addElement('filemanager', 'archives', get_string('restore_files_upload', 'local_devassist'), null,
-            ['maxbytes' => 0, 'subdirs' => 0, 'maxfiles' => -1]);
+        $mform->addElement(
+            'filemanager',
+            'archives',
+            get_string('restore_files_upload', 'local_devassist'),
+            null,
+            ['maxbytes' => 0, 'subdirs' => 0, 'maxfiles' => -1]
+        );
         $mform->hideIf('archives', 'set', 'neq', '');
 
         $options = ['' => get_string('restore_auto', 'local_devassist')] + restore_base::get_options();

@@ -75,7 +75,7 @@ class archive {
      * Create a compressed tar archive.
      *
      * @param string $format one of the tar formats.
-     * @param array<string, string> $files path on disk keyed by the path inside the archive.
+     * @param string[] $files path on disk keyed by the path inside the archive.
      * @param string $destination
      */
     public static function pack(string $format, array $files, string $destination): void {
@@ -173,9 +173,26 @@ class archive {
      * @return string
      */
     protected static function header(string $name, int $size, string $type): string {
-        $header = pack('a100a8a8a8a12a12a8a1a100a6a2a32a32a8a8a155a12', $name, '0000644', '0000000', '0000000',
-            sprintf('%011o', $size), sprintf('%011o', time()), '        ', $type, '', 'ustar', '00',
-            '', '', '', '', '', '');
+        $header = pack(
+            'a100a8a8a8a12a12a8a1a100a6a2a32a32a8a8a155a12',
+            $name,
+            '0000644',
+            '0000000',
+            '0000000',
+            sprintf('%011o', $size),
+            sprintf('%011o', time()),
+            '        ',
+            $type,
+            '',
+            'ustar',
+            '00',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+        );
         $checksum = array_sum(array_map('ord', str_split($header)));
         return substr_replace($header, sprintf("%06o\0 ", $checksum), 148, 8);
     }

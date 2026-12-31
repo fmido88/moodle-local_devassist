@@ -186,7 +186,7 @@ class scripts {
      * @param ?array $files
      * @return void
      */
-    public static function get_files_in_directory(string  $path, ?array &$files) {
+    public static function get_files_in_directory(string $path, ?array &$files) {
         if ($files === null) {
             $files = [];
         }
@@ -233,7 +233,7 @@ class scripts {
                     continue;
                 }
 
-                $key = array_find_key($files, function($contenthash) use($record) {
+                $key = array_find_key($files, function ($contenthash) use ($record) {
                     return $contenthash == $record->contenthash;
                 });
                 $fileskeysfound[$record->contenthash] = $key;

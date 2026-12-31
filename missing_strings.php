@@ -23,7 +23,7 @@
  */
 
 require_once('../../config.php');
-require_once(__DIR__.'/locallib.php');
+require_once(__DIR__ . '/locallib.php');
 
 require_admin();
 local_devassist\common::check_developer_tools_enabled();

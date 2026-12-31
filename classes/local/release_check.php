@@ -117,8 +117,10 @@ class release_check {
         foreach (scandir($directory) as $entry) {
             $path = "$directory/$entry";
             $relative = substr($path, strlen($this->root) + 1);
-            if (in_array($entry, ['.', '..', '.git', 'node_modules', 'vendor', 'tests']) || $relative === 'amd/build'
-                    || in_array($relative, $thirdparty)) {
+            if (
+                in_array($entry, ['.', '..', '.git', 'node_modules', 'vendor', 'tests']) || $relative === 'amd/build'
+                    || in_array($relative, $thirdparty)
+            ) {
                 continue;
             }
             if (is_dir($path)) {
@@ -149,12 +151,16 @@ class release_check {
         if (!str_ends_with($file, '.php')) {
             return;
         }
-        $tokens = array_values(array_filter(token_get_all(file_get_contents("{$this->root}/$file")),
-            fn($token) => !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])));
+        $tokens = array_values(array_filter(
+            token_get_all(file_get_contents("{$this->root}/$file")),
+            fn($token) => !is_array($token) || !in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT])
+        ));
         foreach ($tokens as $i => $token) {
-            if (is_array($token) && in_array(strtolower(ltrim($token[1], '\\')), ['var_dump', 'print_object', 'error_log'])
+            if (
+                is_array($token) && in_array(strtolower(ltrim($token[1], '\\')), ['var_dump', 'print_object', 'error_log'])
                     && ($tokens[$i + 1] ?? '') === '('
-                    && !(is_array($tokens[$i - 1] ?? null) && in_array($tokens[$i - 1][0], [T_FUNCTION, T_OBJECT_OPERATOR]))) {
+                    && !(is_array($tokens[$i - 1] ?? null) && in_array($tokens[$i - 1][0], [T_FUNCTION, T_OBJECT_OPERATOR]))
+            ) {
                 $this->add('check_debug', "$file:{$token[2]}");
             }
         }

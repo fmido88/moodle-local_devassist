@@ -79,7 +79,6 @@ class zip_progress implements file_progress {
         }
 
         if ($this->done == 0 && !$this->init) {
-
             if ($this->type == 'extract') {
                 $this->trace->output("Start extracting...");
             } else {

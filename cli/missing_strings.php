@@ -99,7 +99,7 @@ $langfile = new local_devassist\local\lang_file($content);
 
 $added = 0;
 foreach ($strings as $string) {
-    list($identifier, $componentname) = explode('///', $string, 2);
+    [$identifier, $componentname] = explode('///', $string, 2);
     if ($componentname !== $component) {
         cli_writeln("Skipping entry from component {$componentname}: {$identifier}");
         continue;

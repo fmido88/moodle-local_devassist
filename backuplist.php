@@ -73,8 +73,12 @@ foreach (local_devassist\local\backup_set::find(make_temp_directory('local_devas
         display_size($set->size),
         implode(' ', $downloads),
         html_writer::link($restore, get_string('restore', 'local_devassist'), ['class' => 'btn btn-secondary btn-sm'])
-        . ' ' . $OUTPUT->action_link($delete, get_string('delete'), new confirm_action(get_string('areyousure')),
-            ['class' => 'btn btn-outline-danger btn-sm']),
+        . ' ' . $OUTPUT->action_link(
+            $delete,
+            get_string('delete'),
+            new confirm_action(get_string('areyousure')),
+            ['class' => 'btn btn-outline-danger btn-sm']
+        ),
     ];
 }
 

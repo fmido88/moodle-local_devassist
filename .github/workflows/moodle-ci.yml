@@ -92,9 +92,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci mustache
 
+      # The one allowed warning is ESLint saying that it skips the third party amd/src/codemirror.js.
       - name: Grunt
         if: ${{ !cancelled() }}
-        run: moodle-plugin-ci grunt --max-lint-warnings 0
+        run: moodle-plugin-ci grunt --max-lint-warnings 1
 
       - name: PHPUnit tests
         if: ${{ !cancelled() }}

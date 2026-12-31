@@ -25,15 +25,14 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-
 $string['addmore'] = 'Add more';
 $string['advancebackup'] = 'Advanced backup options';
-
-
 $string['backup_confirm'] = 'Your are about to create backup for the selected type of backup and download it as a zip file, this will take some time and get downloaded automatically after it.';
 $string['backup_database_tables'] = 'Backup database records';
 $string['backup_file_warning'] = 'WARNING! This action will change the content of the file {$a} Make sure you have a backup from it';
 $string['backup_files'] = 'Backup files';
+$string['backup_format'] = 'Archive format';
+$string['backup_format_help'] = 'zip works everywhere. The tar formats make smaller files and take longer. Only formats this server can write are listed, and the server which restores needs the same one.';
 $string['backup_general_warning'] = 'WARNING! Please backup the plugin files before submitting the form as these actions may change some of its files content';
 $string['backup_instruction'] = 'If you use this backup and restore for migration, you should backup and restore all things but for upgrading you only need backing up plugins and restore it manually before upgrade script run.
 <br>In order to restore these data after migration you should do it in order:
@@ -44,6 +43,7 @@ $string['backup_instruction'] = 'If you use this backup and restore for migratio
 <br>5- restore database records
 <br><br>This tool is still considered to be experimental so use it with cation.';
 $string['backup_plugins'] = 'Backup plugins';
+$string['backup_temporary'] = 'These copies are in the temporary folder, Moodle deletes them after some days. Download what you want to keep.';
 $string['backup_type'] = 'What you want to backup?';
 $string['backup_type_help'] = 'Select what you want to backup:
 Plugins: backup all additional plugins in a single zip file.
@@ -53,8 +53,6 @@ $string['backupfileslist'] = 'Backup files list';
 $string['backups'] = 'Backup plugins, files or database records.';
 $string['backuptime'] = 'Backup time';
 $string['bulkresetcourses'] = 'Bulk reset courses';
-
-
 $string['cannot_write_file'] = 'Error while try to write the lang file';
 $string['cap_edit'] = 'Edit capabilities on access.php file';
 $string['cap_edit_component'] = 'Edit capabilities for component ({$a})';
@@ -63,12 +61,18 @@ $string['capability_deprecation_warn'] = 'WARNING! This tool not edit or depreca
 $string['capname'] = 'Capability name';
 $string['capno'] = 'Capability {$a}';
 $string['captype'] = 'Capability type';
+$string['check_build'] = 'JavaScript source without a built file';
+$string['check_component'] = 'version.php names another component';
+$string['check_debug'] = 'Possible debugging leftover';
+$string['check_passed'] = 'Nothing was found.';
+$string['check_privacy'] = 'No privacy provider';
+$string['check_string'] = 'Missing language string';
+$string['check_thirdparty'] = 'Listed in thirdpartylibs.xml but missing';
+$string['check_version'] = 'Not set in version.php';
 $string['chunksize'] = 'Chunk size';
 $string['chunksize_help'] = 'The max size of the output chunks (zip files) as if the backed up data exceeds this size it will divided into several files.';
 $string['clonepermissionsfrom'] = 'Clone permission from:';
 $string['contextlevel'] = 'Context Level';
-
-
 $string['def_copyright'] = 'Default copyright for new files';
 $string['def_copyright_desc'] = 'If you left it empty the name of the editing user and email will be put by default.';
 $string['def_license'] = 'Default license for new file';
@@ -82,8 +86,6 @@ $string['developerwarning'] = 'This page could change the plugin file content or
 $string['devtools'] = 'Developer Assistant Tools';
 $string['download'] = 'Download';
 $string['downloadfile'] = 'Download {$a}';
-
-
 $string['editpluginserverfiles'] = 'Edit plugin php files';
 $string['enabledevtools'] = 'Enable developer tools';
 $string['enabledevtools_desc'] = 'Enable the access to development pages, this must be enabled only if you are a developer and know the risks.<br />
@@ -97,76 +99,12 @@ The developer tools available:
 </ul>';
 $string['enabledevtools_error'] = 'Access to this page is denied untill developer tools option is enables in the plugin setting.';
 $string['evaluatephpcode'] = 'Evaluate a php code';
-
-
 $string['file_edit_error'] = 'Error while try to edit the file';
 $string['file_edit_success'] = 'File edited successfully';
-$string['multisite_action'] = 'Actions';
-$string['multisite_edit_site'] = 'Edit the configuration of {$a}';
-$string['multisite_file_contents'] = 'File contents';
-$string['multisite_site'] = 'Site';
-$string['postrequired'] = 'Send this from the form on its page.';
-$string['restcoursesqueued'] = 'The course reset has been queued and will run in the background.';
-$string['multisite_dataroot'] = 'Data folder of the new site';
-$string['multisite_dbname'] = 'Database name of the new site';
-$string['restore_badfile'] = 'The backup file of the table {$a} cannot be read. Nothing was restored.';
-$string['restore_badzip'] = 'The uploaded archive cannot be extracted. Check that all chunks are uploaded in order.';
-$string['restore_notables'] = 'No table files were found in the uploaded archive.';
-$string['lang_file_skipped'] = 'Not changed, it has code between its strings or cannot be read: {$a}';
-$string['strings_untranslated'] = 'Not translated yet ({$a})';
-$string['strings_unused'] = 'Possibly unused ({$a}), check before deleting';
-$string['backup_format'] = 'Archive format';
-$string['backup_format_help'] = 'zip works everywhere. The tar formats make smaller files and take longer. Only formats this server can write are listed, and the server which restores needs the same one.';
-$string['restore_auto'] = 'Detect from the file names';
-$string['restore_badparts'] = 'The parts of the backup are not complete: {$a}';
-$string['restore_confirm'] = 'I understand that this replaces data of this site';
-$string['restore_files_upload'] = 'Backup file or all of its parts';
-$string['restore_source'] = 'Restore from';
-$string['restore_unknowntype'] = 'The file names do not tell the kind of backup, choose it.';
-$string['restore_upload'] = 'Uploaded files';
-$string['release_check'] = 'Plugin release check';
-$string['check_passed'] = 'Nothing was found.';
-$string['check_privacy'] = 'No privacy provider';
-$string['check_thirdparty'] = 'Listed in thirdpartylibs.xml but missing';
-$string['check_version'] = 'Not set in version.php';
-$string['check_component'] = 'version.php names another component';
-$string['check_build'] = 'JavaScript source without a built file';
-$string['check_debug'] = 'Possible debugging leftover';
-$string['check_string'] = 'Missing language string';
-$string['restore_wrongtype'] = 'These files are another kind of backup than the chosen one.';
-$string['backup_temporary'] = 'These copies are in the temporary folder, Moodle deletes them after some days. Download what you want to keep.';
-$string['undodelete'] = 'Undo delete';
-$string['multisite_manager'] = 'Multi-site config manager';
-$string['multisite_current_config'] = 'Current config source';
-$string['multisite_configuration_mode'] = 'Configuration mode';
-$string['multisite_status_dynamic'] = 'Dynamic multi-site loader';
-$string['multisite_status_installation'] = 'Single installation config';
-$string['multisite_current_site'] = 'Active site for this request';
-$string['multisite_state_title'] = 'Multi-site configuration state';
-$string['multisite_create_title'] = 'Create a new site configuration';
-$string['multisite_create_description'] = 'Create a config file for another site from the current one, with its own database and data folder. Create the empty database and the folder yourself, then install Moodle there. If config.php is not a multi-site loader yet, it is converted and a copy is kept.';
-$string['multisite_domain'] = 'Site domain or wwwroot';
-$string['multisite_create'] = 'Create site config';
-$string['multisite_created'] = 'New site configuration created for {$a}.';
-$string['multisite_deleted'] = 'Deleted configuration for {$a}.';
-$string['multisite_saved'] = 'Saved configuration for {$a}.';
-$string['multisite_save_error'] = 'Failed to save configuration for {$a}.';
-$string['multisite_not_found'] = 'Site configuration {$a} was not found.';
-$string['multisite_delete_confirm'] = 'Delete the site-specific configuration file for {$a}? This action cannot be undone.';
-$string['multisite_no_config'] = 'No active configuration file is available.';
-$string['multisite_no_sites'] = 'No site-specific configuration files were found.';
-$string['multisite_site_configs_title'] = 'Managed site configurations';
-$string['multisite_file_path'] = 'File path';
-$string['multisite_missing_domain'] = 'Please provide a domain or wwwroot for the new site configuration.';
-$string['multisite_create_error'] = 'Unable to create the site configuration.';
-$string['multisite_build_dynamic_error'] = 'Unable to convert config.php into the dynamic multi-site loader after creating the site configuration.';
-$string['multisite_create_exists'] = 'Cannot create {$a}. The site may exist already, or the database or data folder is the same as this site, or config.php does not set wwwroot, dbname and dataroot.';
 $string['filename'] = 'File name';
 $string['filesize'] = 'File size';
 $string['fileupdated'] = 'The file {$a->file} has been updated successfully.
 A backup file generated in {$a->backup}';
-
-
 $string['ignoredfileareas'] = 'Ignored file areas';
 $string['ignoredfileareas_help'] = 'Write down the list of fileareas to be ignored (This should match that in both backups of db tables and files) each in separate line
 <br>each line contain:
@@ -181,59 +119,90 @@ $string['ignoredfileareas_help'] = 'Write down the list of fileareas to be ignor
 $string['ignoredtables'] = 'Ignored database tables';
 $string['ignoredtables_help'] = 'Database tables to be ignored in the backup process.';
 $string['instruction'] = 'Instructions';
-
-
+$string['lang_file_skipped'] = 'Not changed, it has code between its strings or cannot be read: {$a}';
 $string['lang_sorter'] = 'Language strings sorter';
 $string['language'] = 'Language';
 $string['language_help'] = 'Select the language required to search the lang strings, WARNING you should search for the English language first';
 $string['letters_spaces'] = 'Add line spaces between different letters';
-
-
 $string['maintenance_warning'] = 'When the process started the site will enter the maintenance mode and will return after completion, the process may take a long time. Make sure to not interrupt the process by closing the window or refreshing it.';
 $string['missing_lang_strings'] = 'Search for missing language string and make a local translation';
 $string['missing_strings'] = 'Missing strings for component ({$a})';
-
-
+$string['multisite_action'] = 'Actions';
+$string['multisite_build_dynamic_error'] = 'Unable to convert config.php into the dynamic multi-site loader after creating the site configuration.';
+$string['multisite_configuration_mode'] = 'Configuration mode';
+$string['multisite_create'] = 'Create site config';
+$string['multisite_create_description'] = 'Create a config file for another site from the current one, with its own database and data folder. Create the empty database and the folder yourself, then install Moodle there. If config.php is not a multi-site loader yet, it is converted and a copy is kept.';
+$string['multisite_create_error'] = 'Unable to create the site configuration.';
+$string['multisite_create_exists'] = 'Cannot create {$a}. The site may exist already, or the database or data folder is the same as this site, or config.php does not set wwwroot, dbname and dataroot.';
+$string['multisite_create_title'] = 'Create a new site configuration';
+$string['multisite_created'] = 'New site configuration created for {$a}.';
+$string['multisite_current_config'] = 'Current config source';
+$string['multisite_current_site'] = 'Active site for this request';
+$string['multisite_dataroot'] = 'Data folder of the new site';
+$string['multisite_dbname'] = 'Database name of the new site';
+$string['multisite_delete_confirm'] = 'Delete the site-specific configuration file for {$a}? This action cannot be undone.';
+$string['multisite_deleted'] = 'Deleted configuration for {$a}.';
+$string['multisite_domain'] = 'Site domain or wwwroot';
+$string['multisite_edit_site'] = 'Edit the configuration of {$a}';
+$string['multisite_file_contents'] = 'File contents';
+$string['multisite_file_path'] = 'File path';
+$string['multisite_manager'] = 'Multi-site config manager';
+$string['multisite_missing_domain'] = 'Please provide a domain or wwwroot for the new site configuration.';
+$string['multisite_no_config'] = 'No active configuration file is available.';
+$string['multisite_no_sites'] = 'No site-specific configuration files were found.';
+$string['multisite_not_found'] = 'Site configuration {$a} was not found.';
+$string['multisite_save_error'] = 'Failed to save configuration for {$a}.';
+$string['multisite_saved'] = 'Saved configuration for {$a}.';
+$string['multisite_site'] = 'Site';
+$string['multisite_site_configs_title'] = 'Managed site configurations';
+$string['multisite_state_title'] = 'Multi-site configuration state';
+$string['multisite_status_dynamic'] = 'Dynamic multi-site loader';
+$string['multisite_status_installation'] = 'Single installation config';
 $string['no_missing_strings'] = 'No missing strings for component ({$a})';
 $string['nobackupfiles'] = 'No backed up files found';
 $string['numberofchunks'] = 'Number of parts';
-
-
 $string['othercomponentmissingstring'] = 'The string identifier \'{$a->identifier}\' in another component \'{$a->component}\' is missing and called from this component {$a->currentcomponent}.';
-
-
 $string['plugin_backup_confirm'] = 'Your are about to create backup of all additional plugins and download it as a zip file, this will take some time and downloaded automatically after it.';
 $string['plugin_type'] = 'Plugin type';
 $string['pluginname'] = 'Developer  Assist';
 $string['plugins_backup'] = 'Plugins backup';
+$string['postrequired'] = 'Send this from the form on its page.';
 $string['privacy:metadata'] = 'The Developer assist plugin does not store any personal data.';
-
-
 $string['read'] = 'Capability Read';
+$string['release_check'] = 'Plugin release check';
 $string['resetcourses'] = 'Reset courses';
+$string['restcoursesqueued'] = 'The course reset has been queued and will run in the background.';
 $string['restore'] = 'Restore';
+$string['restore_auto'] = 'Detect from the file names';
+$string['restore_badfile'] = 'The backup file of the table {$a} cannot be read. Nothing was restored.';
+$string['restore_badparts'] = 'The parts of the backup are not complete: {$a}';
+$string['restore_badzip'] = 'The uploaded archive cannot be extracted. Check that all chunks are uploaded in order.';
+$string['restore_confirm'] = 'I understand that this replaces data of this site';
 $string['restore_database_tables'] = 'Restore database records';
 $string['restore_database_tables_help'] = 'In order to restore database records, the moodle installation should be new and has no records added already, if the table not exist it will not be restored as this tool restores records only.
 Cation: This is still experimental tool and must be used with cation, any existence record will be overridden.';
 $string['restore_files'] = 'Restore files';
 $string['restore_files_help'] = 'Restoring all files from a single zip file, this will not work until the database table files is restored first.';
+$string['restore_files_upload'] = 'Backup file or all of its parts';
 $string['restore_help'] = 'Restore files, plugins and database tables that is backed up by this plugin in another moodle installation.';
+$string['restore_notables'] = 'No table files were found in the uploaded archive.';
 $string['restore_plugins'] = 'Restore plugins';
 $string['restore_plugins_help'] = 'The plugins will be uploaded directly to the system files, if one of the plugins already exists it will be overridden which may case misbehave in some cases, so make sure that all plugins need to be restored is not installed in this installation.';
+$string['restore_source'] = 'Restore from';
 $string['restore_type'] = 'What to restore?';
 $string['restore_type_help'] = 'Select what you want to restore and it should match ';
+$string['restore_unknowntype'] = 'The file names do not tell the kind of backup, choose it.';
+$string['restore_upload'] = 'Uploaded files';
+$string['restore_wrongtype'] = 'These files are another kind of backup than the chosen one.';
 $string['restorefromzipfile'] = 'Restore from zip file';
 $string['riskbitunmask'] = 'Risks';
-
-
 $string['search_missing_strings'] = 'Select component to look for missing strings';
 $string['string_files_nothing'] = 'No lang files found for component {$a} or there is no permission to read or write these files';
 $string['string_files_success'] = 'Language files successfully sorted:';
 $string['strings_added_success'] = '{$a} strings added successfully.';
-
-
+$string['strings_untranslated'] = 'Not translated yet ({$a})';
+$string['strings_unused'] = 'Possibly unused ({$a}), check before deleting';
+$string['undodelete'] = 'Undo delete';
 $string['uploadzipfile'] = 'Upload zip file {$a}';
 $string['uploadzipfile_help'] = 'The uploaded zip file should be created by the same plugin during the backup process.';
-
-
 $string['write'] = 'Capability Write';
